@@ -5,6 +5,7 @@ import { platformData } from './data/modules';
 import Header from './components/Header';
 import Navigation from './components/Navigation';
 import ModuleCard from './components/ModuleCard';
+import RacingGame from './components/RacingGame';
 import useLocalStorage from './hooks/useLocalStorage';
 
 const App: React.FC = () => {
@@ -13,6 +14,8 @@ const App: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('');
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
+
+  const [isGameOpen, setIsGameOpen] = useState(false);
 
   const sections: Section[] = platformData.sections;
 
@@ -104,6 +107,7 @@ const App: React.FC = () => {
             title={platformData.platform}
             progressPercent={globalProgressPercent}
             onReset={handleResetProgress}
+            onPlay={() => setIsGameOpen(true)}
           />
 
           <Navigation
@@ -165,6 +169,7 @@ const App: React.FC = () => {
           </main>
         </div>
       </div>
+      {isGameOpen && <RacingGame onClose={() => setIsGameOpen(false)} />}
     </div>
   );
 };
