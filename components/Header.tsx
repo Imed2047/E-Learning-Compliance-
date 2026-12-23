@@ -5,10 +5,9 @@ interface HeaderProps {
   title: string;
   progressPercent: number;
   onReset: () => void;
-  onPlay: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ title, progressPercent, onReset, onPlay }) => {
+const Header: React.FC<HeaderProps> = ({ title, progressPercent, onReset }) => {
   return (
     <header className="pb-6 border-b border-slate-200">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -20,16 +19,6 @@ const Header: React.FC<HeaderProps> = ({ title, progressPercent, onReset, onPlay
             Plateforme de formation interactive sur la conformité LCB-FT
           </p>
         </div>
-        <button
-          onClick={onPlay}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          title="Faire une pause avec le jeu de course"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5" />
-          </svg>
-          Pause jeu
-        </button>
         <button
           onClick={onReset}
           className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
