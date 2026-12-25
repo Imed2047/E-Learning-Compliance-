@@ -16,7 +16,7 @@ export function makeSky(scene, renderer, W) {
   c+=sc*(pow(a,900.)*mix(14.,2.,n)+pow(a,60.)*.16+pow(a,7.)*.09*(1.-n*.7));c+=n*vec3(1.6,1.7,1.9)*smoothstep(.99915,.9994,a);
   vec2 q=v.xz/(y+.14)*1.15+t*.006;float f=fb(q),g=fb(q+sun.xz*.14);float k=smoothstep(.5,.76,f)*smoothstep(.0,.2,y);
   vec3 cl=mix(hor*.82+.06,sc*.34+hor*.55+.12,clamp((f-g)*4.+.55,0.,1.));cl=mix(cl,vec3(.05,.07,.14),n*.85);c=mix(c,cl,k*.82);
-  vec2 s=floor(vec2(atan(v.z,v.x)*90.,asin(clamp(v.y,-1.,1.))*110.));float st=step(.9935,h(s));vec2 sf=fract(vec2(atan(v.z,v.x)*90.,asin(clamp(v.y,-1.,1.))*110.))-.5;c+=n*n*st*smoothstep(.3,.0,length(sf))*(.6+.4*sin(t*3.+h(s+3.)*40.))*(1.-k)*smoothstep(0.,.2,y)*1.5;
+  vec2 s=floor(vec2(atan(v.z,v.x)*90.,asin(clamp(v.y,-1.,1.))*110.));float st=step(.9935,h(s));vec2 sf=fract(vec2(atan(v.z,v.x)*90.,asin(clamp(v.y,-1.,1.))*110.))-.5;c+=n*n*st*(1.-smoothstep(0.,.3,length(sf)))*(.6+.4*sin(t*3.+h(s+3.)*40.))*(1.-k)*smoothstep(0.,.2,y)*1.5;
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

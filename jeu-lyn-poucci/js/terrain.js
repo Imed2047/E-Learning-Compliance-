@@ -7,12 +7,16 @@ export const zc = x => { const a = Math.min(Math.abs(x), 180); return 10 + 45 * 
 export const hw = x => 13 + 17 * Math.exp(-(((x - 95) / 42) ** 4));
 export const onIsland = (x, z, m = 0) => Math.abs((x - 95) / (36 + m)) ** 3 + Math.abs((z - zc(x)) / (16.5 + m)) ** 3 < 1;
 export const inBand = (x, z, m = 0) => Math.abs(z - zc(x)) < hw(x) + m;
-export const onBridge = (x, z) => inBand(x, z, 1.5) && BRIDGES.some(b => Math.abs(x - b) < 4.1);
+export const onBridge = (x, z) => inBand(x, z, 3) && BRIDGES.some(b => Math.abs(x - b) < 4.1);
 export const wet = (x, z) => inBand(x, z, .7) && !onIsland(x, z, -.9) && !onBridge(x, z);
+export const landY = (x, z) => HILL.h * (1 - smooth(HILL.r, HILL.R, Math.hypot(x - HILL.x, z - HILL.z))); // le sol, sans les ponts
 export function groundY(x, z) {
-  const d = Math.hypot(x - HILL.x, z - HILL.z);
-  let y = HILL.h * (1 - smooth(HILL.r, HILL.R, d));
-  if (!onIsland(x, z, -2) && onBridge(x, z)) { const t = clamp((z - zc(x)) / (hw(x) + 1.5), -1, 1); y = Math.max(y, x === 68 ? .5 : 1.3 * (1 - t * t)); }
+  let y = landY(x, z);
+  if (onBridge(x, z)) {
+    const s = Math.abs(z - zc(x)), b = hw(x) + 3;
+    if (Math.abs(x - 68) < 6) { const t = clamp((s - (13 + b) / 2) / ((b - 13) / 2), -1, 1); y = Math.max(y, .5 * (1 - t * t)); } // deux petits ponts vers l'île
+    else y = Math.max(y, 1.3 * (1 - Math.min(1, s / b) ** 2));
+  }
   return y;
 }
 // Obstacles : boîtes orientées et cercles.

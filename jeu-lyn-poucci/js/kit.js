@@ -43,11 +43,19 @@ export function relief(c, k = 2) {
 
 const Q = new THREE.Quaternion(), EU = new THREE.Euler(), M = new THREE.Matrix4(), V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { V };
+// Les pôles des capsules et des tours ont une normale nulle : sur une vraie carte graphique cela donne
+// des pixels invalides, que le halo lumineux étale en taches noires. On leur rend une direction.
+export function healNormals(g) {
+  const n = g.attributes.normal, p = g.attributes.position; if (!n || g.userData.healed) return g; g.userData.healed = true; g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), v = new THREE.Vector3();
+  for (let i = 0; i < n.count; i++) { if (Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > .01) continue; v.fromBufferAttribute(p, i).sub(c); if (!(v.length() > 1e-6)) v.set(0, 1, 0); v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } n.needsUpdate = true; return g;
+}
+// Dernier filet : aucun matériau ne peut écrire une couleur invalide ou infinie.
+THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'if (any(isnan(outgoingLight)) || any(isinf(outgoingLight))) outgoingLight = diffuseColor.rgb * .5;\ngl_FragColor = vec4( clamp( outgoingLight, 0., 40. ), clamp( diffuseColor.a, 0., 1. ) );');
 // Accumule des pièces par matériau puis les fusionne : peu d'appels de dessin, beaucoup de détails.
 export class Kit {
   constructor() { this.p = {}; }
   add(k, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
-    let g = geo.index ? geo.toNonIndexed() : geo.clone();
+    healNormals(geo); let g = geo.index ? geo.toNonIndexed() : geo.clone();
     for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
     g.applyMatrix4(M.compose(V(x, y, z), Q.setFromEuler(EU.set(rx, ry, rz)), V(sx, sy, sz)));
     (this.p[k] ||= []).push(g); return this;

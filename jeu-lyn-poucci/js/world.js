@@ -67,7 +67,7 @@ function ground(scene, splat, M) {
   const xs = []; for (let x = -460; x < -192; x += 20) xs.push(x); for (let x = -192; x <= 192; x += 3) xs.push(x); for (let x = 200; x <= 460; x += 20) xs.push(x);
   const strip = (z0, z1, n, fy) => {
     const p = [], u = [], I = [], w = n + 1;
-    xs.forEach((x, i) => { for (let j = 0; j <= n; j++) { const z = lerp(z0(x), z1(x), j / n); p.push(x, fy ? fy(x, z) : groundY(x, z), z); u.push(x / 400 + .5, .5 - z / 400); if (i && j) { const a = (i - 1) * w + j - 1, b = i * w + j - 1; I.push(a, a + 1, b, b, a + 1, b + 1); } } });
+    xs.forEach((x, i) => { for (let j = 0; j <= n; j++) { const z = lerp(z0(x), z1(x), j / n); p.push(x, fy ? fy(x, z) : T.landY(x, z), z); u.push(x / 400 + .5, .5 - z / 400); if (i && j) { const a = (i - 1) * w + j - 1, b = i * w + j - 1; I.push(a, a + 1, b, b, a + 1, b + 1); } } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals(); const o = new THREE.Mesh(g, m); o.receiveShadow = true; scene.add(o);
   };
   const N = x => zc(x) - hw(x), S = x => zc(x) + hw(x);
@@ -78,11 +78,11 @@ function ground(scene, splat, M) {
   for (const f of [N, S]) for (let x = -300; x < 300; x += 3) { if (BRIDGES.some(b => Math.abs(x + 1.5 - b) < 5.6)) continue; const a = f(x), b = f(x + 3); K.box('stone', Math.hypot(3, b - a) + .05, .85, .45, x + 1.5, .42, (a + b) / 2, -Math.atan2(b - a, 3)); K.box('trim', Math.hypot(3, b - a) + .05, .12, .62, x + 1.5, .9, (a + b) / 2, -Math.atan2(b - a, 3)); }
   // île de la Cité
   const sh = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * PI * 2, c = Math.cos(a), s = Math.sin(a), x = Math.sign(c) * Math.abs(c) ** .667 * 36, z = Math.sign(s) * Math.abs(s) ** .667 * 16.5, X = x + 95, Z = z + zc(X); i ? sh.lineTo(X, -Z) : sh.moveTo(X, -Z); }
-  const ig = new THREE.ShapeGeometry(sh, 12); ig.rotateX(-PI / 2); { const p = ig.attributes.position, u = ig.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 400 + .5, .5 - p.getZ(i) / 400); } const im = new THREE.Mesh(ig, m); im.position.y = .02; im.receiveShadow = true; scene.add(im);
+  const ig = new THREE.ShapeGeometry(sh, 12); ig.rotateX(-PI / 2); { const p = ig.attributes.position, u = ig.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 400 + .5, .5 - p.getZ(i) / 400); } const im = new THREE.Mesh(ig, m); im.position.y = 0; im.receiveShadow = true; scene.add(im);
   const pts = sh.getPoints(); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], x = (a.x + b.x) / 2, z = -(a.y + b.y) / 2, l = a.distanceTo(b), r = Math.atan2(b.y - a.y, b.x - a.x); K.box('stone', l + .1, 7, .5, x, -3.45, z, r); if (Math.abs(x - 68) > 5.6) K.box('stone', l + .1, .9, .45, x, .45, z, r); }
   // ponts
   for (const bx of BRIDGES) {
-    const segs = bx === 68 ? [[zc(68) - hw(68) - 1.5, zc(68) - 13], [zc(68) + 13, zc(68) + hw(68) + 1.5]] : [[zc(bx) - hw(bx) - 1.5, zc(bx) + hw(bx) + 1.5]];
+    const segs = bx === 68 ? [[zc(68) - hw(68) - 3, zc(68) - 11.5], [zc(68) + 11.5, zc(68) + hw(68) + 3]] : [[zc(bx) - hw(bx) - 3, zc(bx) + hw(bx) + 3]];
     for (const [a, b] of segs) {
       const L = b - a, n = Math.max(1, Math.round(L / 11)), s = new THREE.Shape(), top = z => groundY(bx, clamp(z, a, b)); s.moveTo(a, -6); for (let i = 0; i < n; i++) { const c0 = a + i * L / n + .9, c1 = a + (i + 1) * L / n - .9; s.lineTo(c0, -6); s.lineTo(c0, -3.8); for (let k = 1; k <= 12; k++) { const t = k / 12, A = PI * (1 - t); s.lineTo((c0 + c1) / 2 + Math.cos(A) * (c1 - c0) / 2, -3.8 + Math.sin(A) * 2.9); } s.lineTo(c1, -6); } s.lineTo(b, -6); for (let k = 0; k <= 16; k++) { const z = lerp(b, a, k / 16); s.lineTo(z, top(z) + .02); }
       K.add('stone', new THREE.ExtrudeGeometry(s, { depth: 10, bevelEnabled: false }), bx + 5, 0, 0, 0, -PI / 2, 0);
@@ -118,7 +118,7 @@ function eiffel(scene, M, W) {
   // scintillement
   const n = 900, P = new Float32Array(n * 3), S = new Float32Array(n), r = rng(3); for (let i = 0; i < n; i++) { const [a, b] = L[r() * L.length | 0], t = r(); P.set([lerp(a.x, b.x, t) * 1.02, lerp(a.y, b.y, t), lerp(a.z, b.z, t) * 1.02], i * 3); S[i] = r() * 100; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('s', new THREE.BufferAttribute(S, 1));
-  const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: 2, uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: 'attribute float s;uniform float t,k;varying float a;void main(){a=k*pow(max(0.,sin(t*(5.+mod(s,5.))+s)),14.);vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=a*min(900./-p.z,26.);gl_Position=projectionMatrix*p;}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);if(a<.03)discard;gl_FragColor=vec4(vec3(1.,.93,.75)*2.,smoothstep(.5,.0,d)*a);}' });
+  const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: 2, uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: 'attribute float s;uniform float t,k;varying float a;void main(){a=k*pow(max(0.,sin(t*(5.+mod(s,5.))+s)),14.);vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=a*min(900./-p.z,26.);gl_Position=projectionMatrix*p;}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);if(a<.03)discard;gl_FragColor=vec4(vec3(1.,.93,.75)*2.,(1.-smoothstep(0.,.5,d))*a);}' });
   const pt = new THREE.Points(g, sm); pt.position.set(cx, 0, cz); pt.frustumCulled = false; scene.add(pt); W.sparkle = sm.uniforms; W.tick.push(t => sm.uniforms.t.value = t);
 }
 

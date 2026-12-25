@@ -1,9 +1,9 @@
 // Lyn, Poucci, Anatole, les suspects et les passants : modèles et animations.
 import * as THREE from 'three';
-import { mat, V, cv, tex, rng, lerp, grain } from './kit.js';
+import { healNormals, mat, V, cv, tex, rng, lerp, grain } from './kit.js';
 const PI = Math.PI, S = Math.sin, C = Math.cos;
 const G = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p?.add(g); return g; };
-const add = (p, geo, m, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const add = (p, geo, m, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(healNormals(geo), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
 const sph = new THREE.SphereGeometry(1, 32, 24), cap = (r, l) => new THREE.CapsuleGeometry(r, l, 8, 16), lat = (pts, n = 28) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p => new THREE.Vector2(...p))).getPoints(24), n);
 const soft = (c, o) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .78, sheen: .6, sheenRoughness: .5, sheenColor: 0xffe8d8, ...o });
 const cloth = tex(cv(128, 128, g => { g.fillStyle = '#eee'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 128; i += 4) { g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(i, 0, 2, 128); g.fillRect(0, i, 128, 2); } grain(g, 128, 128, 22); }), true, 5);
