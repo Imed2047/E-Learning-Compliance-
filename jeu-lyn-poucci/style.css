@@ -47,3 +47,4 @@ nav{position:absolute;top:14px;right:14px;display:flex;gap:8px}nav button{paddin
 .sheet footer{position:sticky;bottom:-18px;margin:14px -22px -18px;padding:10px;background:var(--paper)}
 .me{transform:translate(-50%,28%)}
 @media(max-width:760px){#toast{top:206px;width:calc(100vw - 32px)}.sheet footer{margin-inline:-14px}}
+.sheet footer{gap:12px}.sheet header h2{flex:1}

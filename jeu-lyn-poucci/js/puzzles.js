@@ -10,9 +10,10 @@ export function openPuzzle(id, api) {
   return new Promise(res => {
     const P = $('#puzzle'), body = $('#pBody'), msg = $('#pMsg'), P1 = PUZ[id]; let help = () => { }, over = false;
     $('#pTitle').textContent = P1.title; body.replaceChildren(); P.className = 'sheet ' + (P1.side ? 'side' : ''); P.hidden = false;
-    const say = (t, k = '') => { msg.textContent = t; msg.className = k; api.speak(t); };
-    const end = v => { if (over) return; over = true; P.hidden = true; api.clean?.(); res(v); };
-    const win = async t => { if (over) return; say(t, 'good'); A.sfx.win(); body.inert = true; await wait(2600); body.inert = false; end(true); };
+    let last = []; const say = (t, k = '', more = []) => { msg.textContent = t; msg.className = k; last = [['L', t], ...more.map(m => ['L', m])]; return api.speakAll(last); };
+    $('#pHear').onclick = () => api.speakAll(last);
+    const end = v => { if (over) return; over = true; P.hidden = true; api.shut(); api.clean?.(); res(v); };
+    const win = async t => { if (over) return; msg.textContent = t; msg.className = 'good'; A.sfx.win(); body.inert = true; await Promise.all([wait(2600), Promise.race([wait(400).then(() => say(t, 'good')), wait(9000)])]); if (over) return; body.inert = false; end(true); };
     $('#pClose').onclick = () => end(false); $('#pHelp').onclick = () => { A.sfx.bark(); help(); }; body.inert = false;
     P1.run({ body, say, win, api, alive: () => !over, setHelp: f => help = f }); $('#pClose').focus({ preventScroll: true });
   });
@@ -63,7 +64,7 @@ export const PUZ = {
       const show = async () => { busy = true; at = 0; paint(); await wait(900); for (const i of seq) { if (!alive()) return; await flash(i, r ? 480 : 620); await wait(170); } busy = false; };
       const start = () => { while (seq.length < rounds[r]) { const n = Math.random() * 4 | 0; if (n !== seq.at(-1)) seq.push(n); } show(); };
       const hit = async i => { if (busy) return; flash(i, 260); if (i !== seq[at]) { busy = true; await wait(300); A.sfx.no(); say('Presque ! Regarde encore la Tour.'); return show(); } at++; paint(); if (at === seq.length) { busy = true; if (++r === rounds.length) return win('Bravo ! La Tour a retrouvé sa musique.'); await wait(500); if (!alive()) return; A.sfx.ok(); say('Oui ! Une lumière de plus maintenant.'); start(); } };
-      setHelp(() => { if (!busy) { say('Poucci te remontre les lumières.'); show(); } }); say('La Tour Eiffel s’allume en couleurs. Regarde bien, puis appuie dans le même ordre.'); setTimeout(start, 2600);
+      setHelp(() => { if (!busy) { say('Poucci te remontre les lumières.'); show(); } }); say('La Tour Eiffel s’allume en couleurs. Regarde bien, puis appuie dans le même ordre.'); setTimeout(start, api.voice() ? 6200 : 2600);
     }
   },
   arc: {
@@ -93,14 +94,14 @@ export const PUZ = {
   sacre: {
     title: 'Le coffre aux trois chiffres', run({ body, say, win, setHelp }) {
       const Q = [["Les marches montent : 2, 4, 6… et après ?", ['7', '8', '10'], 1, 'On ajoute 2 à chaque fois.'], ["En France, on offre du muguet le premier jour de quel mois ?", ['Mai', 'Juillet', 'Décembre'], 0, 'C’est un mois de printemps, juste après avril.'], ["Bal, lampions et feu d’artifice : quel jour de juillet ?", ['4', '14', '25'], 1, 'C’est dix plus quatre.']], sh = ['8', '5', '14']; let i = 0; const lock = el('div', 'lock', '<b>?</b><b>?</b><b>?</b>'), q = el('p', 'q'), o = el('div', 'opts'); body.append(lock, q, o);
-      const show = () => { q.textContent = Q[i][0]; o.replaceChildren(...Q[i][1].map((t, k) => btn(t, e => { if (k === Q[i][2]) { lock.children[i].textContent = sh[i]; lock.children[i].className = 'ok'; if (++i === 3) return win('Clic ! Le coffre s’ouvre.'); A.sfx.ok(); show(); } else { A.sfx.no(); e.currentTarget.disabled = true; say(Q[i][3]); } }))); say(Q[i][0]); }; setHelp(() => i < 3 && say(Q[i][3])); show();
+      const show = () => { q.textContent = Q[i][0]; o.replaceChildren(...Q[i][1].map((t, k) => btn(t, e => { if (k === Q[i][2]) { lock.children[i].textContent = sh[i]; lock.children[i].className = 'ok'; if (++i === 3) return win('Clic ! Le coffre s’ouvre.'); A.sfx.ok(); show(); } else { A.sfx.no(); e.currentTarget.disabled = true; say(Q[i][3]); } }))); say(Q[i][0], '', [Q[i][1].join(', ').replace(/, ([^,]*)$/, ' ou $1') + ' ?']); }; setHelp(() => i < 3 && say(Q[i][3])); show();
     }
   },
   quai: {
     title: 'Les livres mélangés', run({ body, say, win, setHelp }) {
       const W = 'BRILLE', c = ['#a3262c', '#1d4a94', '#2f6b4f', '#c98a1c', '#6b3b8f', '#1f6f7d']; let ord = [3, 0, 4, 1, 5, 2], sel = null, done = false; const q = el('p', 'q', 'Une étoile, un bijou, un sou tout neuf… Que font-ils ? <span style="white-space:nowrap">Ça <strong>b_ _ _ _ _</strong> !</span>'), s = el('div', 'shelf'); body.append(q, s);
       const swap = (a, b) => { [ord[a], ord[b]] = [ord[b], ord[a]]; sel = null; draw(); if (ord.map(i => W[i]).join('') === W) { done = true; win('BRILLE ! Le voleur adore tout ce qui brille.'); } }; const draw = () => s.replaceChildren(...ord.map((k, i) => { const b = btn(`<b>${W[k]}</b>`, () => { if (done) return; A.sfx.tap(); if (sel === null) { sel = i; draw(); s.children[i].focus(); } else if (sel === i) { sel = null; draw(); } else swap(sel, i); }, sel === i ? 'sel' : ''); b.setAttribute('aria-pressed', sel === i); b.style.cssText = `--c:${c[k]};height:${150 + (k * 37) % 50}px`; return b; }));
-      draw(); setHelp(() => { if (done) return; const i = ord.findIndex((k, i) => W[k] !== W[i]); if (i < 0) return; const j = ord.findIndex((k, j) => j > i && W[k] === W[i]); swap(i, j); if (!done) say('Poucci a rangé un livre !'); }); say('Touche deux livres pour les échanger. Quel mot vois-tu ?');
+      draw(); setHelp(() => { if (done) return; const i = ord.findIndex((k, i) => W[k] !== W[i]); if (i < 0) return; const j = ord.findIndex((k, j) => j > i && W[k] === W[i]); swap(i, j); if (!done) say('Poucci a rangé un livre !'); }); say('Touche deux livres pour les échanger. Quel mot vois-tu ?', '', ['Une étoile, un bijou, un sou tout neuf… Que font-ils ?']);
     }
   },
   spirale: {
@@ -112,7 +113,7 @@ export const PUZ = {
   coupable: {
     title: 'Qui a pris la chanson ?', run({ body, say, win, api, setHelp }) {
       const SU = [['pie', 'Margot la pie', 'Noire et blanche. Collectionne les cuillères.', null], ['pigeon', 'Gaston le pigeon', 'Tout gris. Adore les miettes.', 'Non : notre voleur est noir et blanc, et Gaston est gris.'], ['chat', 'Ficelle le chat', 'Noir et blanc. Dort sur les toits.', 'Non : Ficelle n’a pas de plumes !'], ['perroquet', 'Coco le perroquet', 'Rouge et jaune. Très bavard.', 'Non : notre voleur est noir et blanc, et Coco est rouge.'], ['rat', 'Ratafia le rat', 'Tout gris. Raffole du fromage.', 'Non : un rat ne sait pas voler dans le ciel.'], ['grenouille', 'Berthe la grenouille', 'Toute verte. Saute très loin.', 'Non : Berthe n’a ni plumes, ni longue queue.']];
-      const cl = el('ul', 'clues', api.clues().map(c => `<li>${c}</li>`).join('')), g = el('div', 'suspects'), B = SU.map(([k, n, d, no]) => { const b = btn(`<img src="${api.img(k)}" alt=""><b>${n}</b><span>${d}</span>`, () => { if (no) { b.classList.add('out'); b.disabled = true; A.sfx.no(); say(no); } else win('Oui ! C’est Margot la pie. Tous les indices sont d’accord.'); }); g.append(b); return b; }); body.append(cl, g); setHelp(() => { const i = SU.findIndex((s, i) => s[3] && !B[i].disabled); if (i > 0) { B[i].classList.add('out'); B[i].disabled = true; say('Ouaf ! ' + SU[i][3]); } }); say('Relis tes six indices, puis touche le coupable.');
+      const cl = el('ul', 'clues', api.clues().map(c => `<li>${c}</li>`).join('')), g = el('div', 'suspects'), B = SU.map(([k, n, d, no]) => { const b = btn(`<img src="${api.img(k)}" alt=""><b>${n}</b><span>${d}</span>`, () => { if (no) { b.classList.add('out'); b.disabled = true; A.sfx.no(); say(no); } else win('Oui ! C’est Margot la pie. Tous les indices sont d’accord.'); }); g.append(b); return b; }); body.append(cl, g); setHelp(() => { const i = SU.findIndex((s, i) => s[3] && !B[i].disabled); if (i > 0) { B[i].classList.add('out'); B[i].disabled = true; say('Ouaf ! ' + SU[i][3]); } }); say('Relis tes six indices, puis touche le coupable.', '', [...api.clues().map(c => c + '.'), ...SU.map(s => s[1] + '. ' + s[2])]);
     }
   },
 };

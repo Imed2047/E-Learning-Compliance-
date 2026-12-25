@@ -8,7 +8,7 @@ export function init() {
 }
 export const setOn = v => { on = v; if (master) master.gain.setTargetAtTime(v ? .85 : 0, ac.currentTime, .05); };
 export const setLayers = n => layers = n; export const pause = () => ac?.suspend(); export const resume = () => ac?.resume();
-export const duck = v => music && music.gain.setTargetAtTime(v, ac.currentTime, .15);
+export const duck = v => { level = v; music?.gain.setTargetAtTime(v, ac.currentTime, .15); };
 function tone(n, t, d, v, type = 'triangle', out = music, a = .01, o = {}) { const g = ac.createGain(), s = ac.createOscillator(); s.type = type; s.frequency.value = f(n); if (o.slide) s.frequency.exponentialRampToValueAtTime(f(o.slide), t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(o.sus ?? 0, t + a, d * .45); g.gain.setTargetAtTime(0, t + d, .05); let e = s; if (o.lp) { const F = ac.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = o.lp; s.connect(F); e = F; } e.connect(g).connect(out); s.start(t); s.stop(t + d + .4); return s; }
 const accordion = (n, t, d, v) => { for (const c of [-.07, .07]) tone(n + c, t, d, v * .5, 'sawtooth', music, .04, { lp: 1900, sus: v * .4 }); };
 const noise = (t, d, v, hp, out = music) => { const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2; const s = ac.createBufferSource(), g = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = b; F.type = 'highpass'; F.frequency.value = hp; g.gain.value = v; s.connect(F).connect(g).connect(out); s.start(t); };
@@ -36,7 +36,18 @@ function tick() {
     next += B * 4;
   }
 }
-let mute = false; export const quiet = v => mute = v;
+// ---- Voix enregistrées ----
+let vg, vs = null, vid = 0; const VOIX = {}; export const voices = Promise.all([0, 1, 2, 3, 4, 5].map(i => fetch(`voix/voix${i}.json`).then(r => r.json()).then(o => Object.assign(VOIX, o)).catch(() => { })));
+const hash = s => { let x = 0x811c9dc5; for (const c of s) x = Math.imul(x ^ c.codePointAt(0), 0x01000193) >>> 0; return x.toString(16); };
+export const hasVoice = (who, t) => !!VOIX[hash(who + '|' + t)];
+export function hush() { vid++; if (vs) { try { vs.stop(); } catch { } vs = null; } music?.gain.setTargetAtTime(level, ac.currentTime, .3); }
+export async function talk(who, t) { // joue la phrase et attend sa fin ; false si elle n'est pas disponible
+  const my = ++vid; if (vs) { try { vs.stop(); } catch { } vs = null; } await voices; const b = VOIX[hash(who + '|' + t)]; if (!b || !ac) return false; if (my !== vid) return true;
+  const raw = Uint8Array.from(atob(b), c => c.charCodeAt(0)); let buf; try { buf = await new Promise((ok, no) => { const p = ac.decodeAudioData(raw.buffer, ok, no); p?.catch?.(no); }); } catch { return false; } if (my !== vid) return true;
+  if (!vg) { vg = ac.createGain(); vg.gain.value = 1.15; vg.connect(ac.destination); } const s = vs = ac.createBufferSource(); s.buffer = buf; s.connect(vg); music.gain.setTargetAtTime(Math.min(level, .1), ac.currentTime, .08); s.start(ac.currentTime + (who === 'P' ? .32 : .05));
+  await Promise.race([new Promise(r => s.onended = r), new Promise(r => setTimeout(r, buf.duration * 1000 + 1500))]); if (vs === s) { vs = null; music.gain.setTargetAtTime(level, ac.currentTime, .3); } return true;
+}
+let level = .42, mute = false; export const quiet = v => mute = v;
 export const sing = (name, line) => new Promise(done => { if (!ac) return done(); next = ac.currentTime + .4; singing = { lines: SONG(name), i: 0, i0: 0, line, done }; duck(.7); });
 export const stopSong = () => { const s = singing; singing = null; s?.done(); };
 export const sfx = {
