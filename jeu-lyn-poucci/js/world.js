@@ -50,9 +50,9 @@ function paintGround() {
 }
 
 // Sol, talus et murs de quai, communs aux deux villes
-export function groundBase(scene, splat, M) {
+export function groundBase(scene, splat, M, lisse) {
   const map = tex(splat); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
-  const cob = cv(512, 512, g => { const r = rng(4); g.fillStyle = '#4c4a47'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const l = 120 + r() * 60; g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.roundRect(x * 32 + (y % 2) * 16 + 1.5, y * 32 + 1.5, 29, 29, 8); g.fill(); if (x === 15 && y % 2) { g.beginPath(); g.roundRect(-14.5, y * 32 + 1.5, 29, 29, 8); g.fill(); } } grain(g, 512, 512, 40); });
+  const cob = cv(512, 512, g => { if (lisse) { g.fillStyle = '#929292'; g.fillRect(0, 0, 512, 512); return grain(g, 512, 512, 60); } const r = rng(4); g.fillStyle = '#4c4a47'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const l = 120 + r() * 60; g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.roundRect(x * 32 + (y % 2) * 16 + 1.5, y * 32 + 1.5, 29, 29, 8); g.fill(); if (x === 15 && y % 2) { g.beginPath(); g.roundRect(-14.5, y * 32 + 1.5, 29, 29, 8); g.fill(); } } grain(g, 512, 512, 40); });
   const gra = cv(512, 512, g => { const r = rng(8); g.fillStyle = '#777'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { const x = r() * 512, y = r() * 512, l = 80 + r() * 130; g.strokeStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 8 - 4, y - 5 - r() * 8); g.stroke(); } });
   const m = new THREE.MeshStandardMaterial({ map, roughness: .92, normalMap: tex(relief(cob, 1.6), false, 100) });
   m.onBeforeCompile = s => {

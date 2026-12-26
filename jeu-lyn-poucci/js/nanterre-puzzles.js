@@ -1,8 +1,8 @@
 // Les énigmes de Nanterre. Tous les textes viennent de TX (nanterre-story.js) et sont donc enregistrés.
 import * as A from './audio.js';
 import { TX, NOMS } from './nanterre-story.js';
-const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }, btn = (h, f, c = '') => { const b = el('button', c, h); b.type = 'button'; b.onclick = f; return b; };
-const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; }, wait = ms => new Promise(r => setTimeout(r, ms)), dots = (n, k) => Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
+export const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }, btn = (h, f, c = '') => { const b = el('button', c, h); b.type = 'button'; b.onclick = f; return b; };
+export const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; }, wait = ms => new Promise(r => setTimeout(r, ms)), dots = (n, k) => Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
 // Pictogrammes 40 × 40
 export const pics = {
   nuage: '<path d="M10 31a7.500 7.500 0 0 1 0-15a10 10 0 0 1 19-3a9 9 0 0 1 1 18Z" fill="#fff" stroke="#6da3cf" stroke-width="2"/><circle cx="16" cy="22" r="1.800"/><circle cx="24" cy="22" r="1.800"/><path d="M17 26q3 3 6 0" stroke="#22303a" fill="none" stroke-width="1.500"/>',
@@ -26,7 +26,7 @@ export const pics = {
 };
 export const pic = (k, s = 44, c = '') => `<svg class="${c}" viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true">${pics[k]}</svg>`;
 // Choix parmi trois : retire une mauvaise réponse quand Poucci aide
-const choix = (o, list, good, onOk, onNo) => { const B = list.map((h, i) => btn(h.html ?? h, () => { if (i === good) onOk(); else { B[i].disabled = true; A.sfx.no(); onNo(); } })); list.forEach((h, i) => h.label && B[i].setAttribute('aria-label', h.label)); o.replaceChildren(...B); return () => { const i = B.findIndex((b, i) => i !== good && !b.disabled); if (i >= 0) B[i].disabled = true; else { B[good].classList.add('hint'); setTimeout(() => B[good].classList.remove('hint'), 1500); } }; };
+export const choix = (o, list, good, onOk, onNo) => { const B = list.map((h, i) => btn(h.html ?? h, () => { if (i === good) onOk(); else { B[i].disabled = true; A.sfx.no(); onNo(); } })); list.forEach((h, i) => h.label && B[i].setAttribute('aria-label', h.label)); o.replaceChildren(...B); return () => { const i = B.findIndex((b, i) => i !== good && !b.disabled); if (i >= 0) B[i].disabled = true; else { B[good].classList.add('hint'); setTimeout(() => B[good].classList.remove('hint'), 1500); } }; };
 
 const run = {
   mosaique({ body, say, win, setHelp }, X) {
@@ -107,4 +107,5 @@ const run = {
 };
 export const PUZN = Object.fromEntries(Object.keys(run).map(k => [k, { title: TX[k].title, run: o => run[k](o, TX[k]) }]));
 // Le grand face-à-face : cinq indices, six suspects
-export const coupable = cas => ({ title: TX.coupable.title, run({ body, say, win, api, setHelp }) { const X = TX.coupable, SU = cas.suspects, cl = el('ul', 'clues', api.clues().map(c => `<li>${c}</li>`).join('')), g = el('div', 'suspects'), B = SU.map(([k, d, no]) => { const b = btn(`<img src="${api.img(k)}" alt=""><b>${NOMS[k]}</b><span>${d}</span>`, () => { if (no) { b.classList.add('out'); b.disabled = true; A.sfx.no(); say(no); } else win(X.win[cas.id]); }); b.dataset.k = k; return b; }); mix(B).forEach(b => g.append(b)); body.append(cl, g); setHelp(() => { const i = SU.findIndex((s, i) => s[2] && !B[i].disabled); if (i > 0) { B[i].classList.add('out'); B[i].disabled = true; say('Ouaf ! ' + SU[i][2]); } }); say(X.start, '', [...api.clues().map(c => c + '.'), ...SU.map(s => `${NOMS[s[0]]}. ${s[1]}`)]); } });
+export const coupable = cas => faceAFace(cas, TX.coupable, NOMS);
+export const faceAFace = (cas, X, NOMS) => ({ title: X.title, run({ body, say, win, api, setHelp }) { const SU = cas.suspects, cl = el('ul', 'clues', api.clues().map(c => `<li>${c}</li>`).join('')), g = el('div', 'suspects'), B = SU.map(([k, d, no]) => { const b = btn(`<img src="${api.img(k)}" alt=""><b>${NOMS[k]}</b><span>${d}</span>`, () => { if (no) { b.classList.add('out'); b.disabled = true; A.sfx.no(); say(no); } else win(X.win[cas.id]); }); b.dataset.k = k; return b; }); mix(B).forEach(b => g.append(b)); body.append(cl, g); setHelp(() => { const i = SU.findIndex((s, i) => s[2] && !B[i].disabled); if (i > 0) { B[i].classList.add('out'); B[i].disabled = true; say('Ouaf ! ' + SU[i][2]); } }); say(X.start, '', [...api.clues().map(c => c + '.'), ...SU.map(s => `${NOMS[s[0]]}. ${s[1]}`)]); } });
