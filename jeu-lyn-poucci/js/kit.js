@@ -83,3 +83,5 @@ export function triUV(g, s) {
   }
 }
 export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .8, ...o });
+// Fusionne les petites pièces de chaque articulation d'un personnage.
+export function compact(root, keep = []) { root.updateMatrixWorld(true); const gs = []; root.traverse(o => o.isGroup && gs.push(o)); for (const g of gs) { const by = new Map(); for (const m of g.children) if (m.isMesh && !m.children.length && !m.geometry.attributes.color && !keep.includes(m)) { if (!by.has(m.material)) by.set(m.material, []); by.get(m.material).push(m); } for (const [mt, l] of by) { if (l.length < 2) continue; const ge = mergeGeometries(l.map(m => { m.updateMatrix(); const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q.applyMatrix4(m.matrix); })); const o = new THREE.Mesh(ge, mt); o.castShadow = l[0].castShadow; o.receiveShadow = true; l.forEach(m => g.remove(m)); g.add(o); } } return root; }

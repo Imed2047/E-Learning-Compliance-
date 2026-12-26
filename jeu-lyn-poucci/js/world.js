@@ -5,7 +5,7 @@ import { makeMaterials } from './materials.js';
 import * as T from './terrain.js';
 const { zc, hw, groundY, addBox, addCirc, BRIDGES, HILL } = T, PI = Math.PI;
 
-function instanced(scene, geos, mats, list, shadow = true, tint) {
+export function instanced(scene, geos, mats, list, shadow = true, tint) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), c = new THREE.Color();
   // découpage par secteurs de 110 m : ce qui est hors champ n'est pas dessiné
   const cells = {}; list.forEach(p => (cells[Math.floor(p.x / 110) + ',' + Math.floor(p.z / 110)] ||= []).push(p));
@@ -49,7 +49,8 @@ function paintGround() {
   });
 }
 
-function ground(scene, splat, M) {
+// Sol, talus et murs de quai, communs aux deux villes
+export function groundBase(scene, splat, M) {
   const map = tex(splat); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
   const cob = cv(512, 512, g => { const r = rng(4); g.fillStyle = '#4c4a47'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const l = 120 + r() * 60; g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.roundRect(x * 32 + (y % 2) * 16 + 1.5, y * 32 + 1.5, 29, 29, 8); g.fill(); if (x === 15 && y % 2) { g.beginPath(); g.roundRect(-14.5, y * 32 + 1.5, 29, 29, 8); g.fill(); } } grain(g, 512, 512, 40); });
   const gra = cv(512, 512, g => { const r = rng(8); g.fillStyle = '#777'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { const x = r() * 512, y = r() * 512, l = 80 + r() * 130; g.strokeStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 8 - 4, y - 5 - r() * 8); g.stroke(); } });
@@ -70,10 +71,14 @@ function ground(scene, splat, M) {
     xs.forEach((x, i) => { for (let j = 0; j <= n; j++) { const z = lerp(z0(x), z1(x), j / n); p.push(x, fy ? fy(x, z) : T.landY(x, z), z); u.push(x / 400 + .5, .5 - z / 400); if (i && j) { const a = (i - 1) * w + j - 1, b = i * w + j - 1; I.push(a, a + 1, b, b, a + 1, b + 1); } } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals(); const o = new THREE.Mesh(g, m); o.receiveShadow = true; scene.add(o);
   };
-  const N = x => zc(x) - hw(x), S = x => zc(x) + hw(x);
+  const wall = f => { const p = [], u = [], I = []; xs.forEach((x, i) => { const z = f(x); p.push(x, .02, z, x, -7, z); u.push(x * .12, 0, x * .12, -.85); if (i) { const a = i * 2 - 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals(); const m2 = M.stone.clone(); m2.side = 2; const o = new THREE.Mesh(g, m2); o.receiveShadow = true; scene.add(o); };
+  return { m, xs, strip, wall };
+}
+function ground(scene, splat, M) {
+  const { m, xs, strip, wall } = groundBase(scene, splat, M), N = x => zc(x) - hw(x), S = x => zc(x) + hw(x);
   strip(x => -460, x => Math.min(-200, N(x) - 1), 6, () => 0); strip(x => Math.min(-200, N(x) - 1), N, 80); strip(S, x => Math.max(200, S(x) + 1), 50); strip(x => Math.max(200, S(x) + 1), x => 500, 6, () => 0);
   // murs de quai et parapets
-  const wall = f => { const p = [], u = [], I = []; xs.forEach((x, i) => { const z = f(x); p.push(x, .02, z, x, -7, z); u.push(x * .12, 0, x * .12, -.85); if (i) { const a = i * 2 - 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals(); const m2 = M.stone.clone(); m2.side = 2; const o = new THREE.Mesh(g, m2); o.receiveShadow = true; scene.add(o); }; wall(N); wall(S);
+  wall(N); wall(S);
   const K = new Kit();
   for (const f of [N, S]) for (let x = -300; x < 300; x += 3) { if (BRIDGES.some(b => Math.abs(x + 1.5 - b) < 5.6)) continue; const a = f(x), b = f(x + 3); K.box('stone', Math.hypot(3, b - a) + .05, .85, .45, x + 1.5, .42, (a + b) / 2, -Math.atan2(b - a, 3)); K.box('trim', Math.hypot(3, b - a) + .05, .12, .62, x + 1.5, .9, (a + b) / 2, -Math.atan2(b - a, 3)); }
   // île de la Cité
@@ -93,7 +98,7 @@ function ground(scene, splat, M) {
   const mats = { ...M, stone: M.stone.clone() }; mats.stone.side = 2; scene.add(K.build(mats, { stone: .2 }));
 }
 
-function river(scene, M) {
+export function river(scene, M) {
   const h = cv(256, 256, g => { const d = g.createImageData(256, 256), r = rng(77), ws = Array.from({ length: 26 }, () => [Math.round(r() * 18 - 9), Math.round(r() * 18 - 9), r() * 6.28, .3 + r()]); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { let v = 0; for (const [a, b, p, k] of ws) v += Math.sin((a * x + b * y) / 256 * 6.2832 + p) * k / (1 + Math.hypot(a, b) * .12); const i = (y * 256 + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = 128 + v * 13; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); });
   const pts = [], I = []; for (let i = 0; i <= 90; i++) { const x = -460 + i * 920 / 90; pts.push(x, T.RIVER_Y, zc(x) - hw(x) - .5, x, T.RIVER_Y, zc(x) + hw(x) + .5); if (i) { const a = i * 2 - 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }
   // géométrie à plat dans le plan XY : le miroir de Water attend une normale +Z puis une rotation
@@ -122,7 +127,7 @@ function eiffel(scene, M, W) {
   const pt = new THREE.Points(g, sm); pt.position.set(cx, 0, cz); pt.frustumCulled = false; scene.add(pt); W.sparkle = sm.uniforms; W.tick.push(t => sm.uniforms.t.value = t);
 }
 
-function archShape(w, h, r, base) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-r, 0); s.lineTo(-r, base); for (let i = 1; i <= 20; i++) { const a = PI * (1 - i / 20); s.lineTo(Math.cos(a) * r, base + Math.sin(a) * r); } s.lineTo(r, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); return s; }
+export function archShape(w, h, r, base) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-r, 0); s.lineTo(-r, base); for (let i = 1; i <= 20; i++) { const a = PI * (1 - i / 20); s.lineTo(Math.cos(a) * r, base + Math.sin(a) * r); } s.lineTo(r, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); return s; }
 function arc(scene, M) {
   const K = new Kit(), rot = Math.atan2(26, 88), W = 26, D = 13, H = 19; // l'axe de l'avenue
   // le grand passage regarde l'avenue ; les passages latéraux percent les piles
@@ -232,7 +237,7 @@ function city(scene, M) {
   const out = p => p.x < -200 || p.x > 185 || p.z < -190 || p.z > 160, tints = ['#fff8ea', '#f3e5cd', '#fffdf6', '#e8dcc8', '#f7e9d6']; protos.forEach(([g, f], i) => instanced(scene, g, { ...M, fac: M[f], win }, lists[i].filter(p => !out(p)), true, { fac: p => tints[p.c * 5 | 0] })); instanced(scene, block(24, 24, 'fac0', 1)[0], { ...M, fac: M.fac0 }, lists[0].filter(out), false, { fac: p => tints[p.c * 5 | 0] }); city.win = win;
 }
 
-function treeGeo(seed) {
+export function treeGeo(seed) {
   const K = new Kit(), r = rng(seed); K.add('bark', new THREE.CylinderGeometry(.16, .27, 3.4, 9), 0, 1.7, 0); for (let i = 0; i < 5; i++) { const a = i * 1.3 + r(); K.add('bark', new THREE.CylinderGeometry(.05, .12, 2.6, 6), Math.cos(a) * .75, 4, Math.sin(a) * .75, Math.sin(a) * .7, 0, -Math.cos(a) * .7); }
   const c = V(0, 5.6, 0); for (let i = 0; i < 74; i++) { const a = r() * 6.28, u = r() * 2 - 1, q = Math.sqrt(1 - u * u), d = .62 + r() * .4, p = V(q * Math.cos(a) * 2.5 * d, 5.6 + u * 2.6 * d, q * Math.sin(a) * 2.5 * d); K.add('leaf', new THREE.PlaneGeometry(2, 2), p.x, p.y, p.z, r() * 3, r() * 6, r() * 3); }
   const g = K.geos(), P = g.leaf.attributes.position, N = g.leaf.attributes.normal, n = V(); for (let i = 0; i < P.count; i++) { n.set(P.getX(i), P.getY(i), P.getZ(i)).sub(c).normalize(); n.y += .35; n.normalize(); N.setXYZ(i, n.x, n.y, n.z); } return g;
@@ -247,12 +252,15 @@ function nature(scene, M, W) {
   const half = spots.filter((_, i) => i % 2), rest = spots.filter((_, i) => !(i % 2)); const leafT = p => new THREE.Color().setHSL(.2 + (p.s % .1), .25, .8); W.trees = spots; instanced(scene, treeGeo(1), M, half, true, { leaf: leafT }); instanced(scene, treeGeo(2), M, rest, true, { leaf: leafT });
 }
 
-function props(scene, M, W) {
+export function lampsAt(scene, M, W, L) {
   const K = new Kit(); K.lathe('iron', [[.28, 0], [.28, .3], [.16, .45], [.12, .9], [.07, 1.1], [.055, 3.3], [.12, 3.4], [.05, 3.5]], 0, 0, 0, 12); K.box('iron', .8, .04, .04, 0, 3.1, 0); K.lathe('lamp', [[.12, 3.5], [.26, 3.95], [.2, 4.05]], 0, 0, 0, 6); K.lathe('iron', [[.3, 4.02], [.12, 4.25], [.03, 4.5]], 0, 0, 0, 6);
-  const L = [], ad = (x, z) => { if (T.wet(x, z) || T.hits(x, z, .4)) return; L.push({ x, z, y: groundY(x, z) }); addCirc(x, z, .25, 4); };
-  for (let x = -172; x < 158; x += 11) { ad(x + 5.5, zc(x + 5.5) + hw(x + 5.5) + 2.6); ad(x + 5.5, zc(x + 5.5) - hw(x + 5.5) - 2.6); } for (let i = 0; i < 6; i++) for (const s of [-1, 1]) ad(lerp(-84, -30, i / 5) - s * 2, lerp(-62.4, -46.4, i / 5) + s * 7.4); for (const b of BRIDGES) for (const s of [-1, 1]) for (const e of [-1, 1]) ad(b + s * 5.6, zc(b) + e * (hw(b) + 3)); for (const [x, z] of [[28, 72], [44, 72], [28, 104], [44, 104], [10, 86], [62, 86], [-6, -30], [-6, -56], [26, -30], [26, -58], [66, 22], [53, -112], [67, -112], [44, -128], [76, -128], [-90, 104], [-120, 104], [-118, 48], [-92, 48]]) ad(x, z);
   instanced(scene, K.geos(), M, L); W.lamps = L;
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(L.flatMap(l => [l.x, l.y + 3.8, l.z]), 3)); const hc = tex(cv(64, 64, g => { const G = g.createRadialGradient(32, 32, 0, 32, 32, 32); G.addColorStop(0, 'rgba(255,215,150,1)'); G.addColorStop(.25, 'rgba(255,180,90,.35)'); G.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); })); W.halo = new THREE.PointsMaterial({ map: hc, size: 5, transparent: true, depthWrite: false, blending: 2, opacity: 0 }); const hp = new THREE.Points(hg, W.halo); hp.frustumCulled = false; scene.add(hp);
+}
+function props(scene, M, W) {
+  const L = [], ad = (x, z) => { if (T.wet(x, z) || T.hits(x, z, .4)) return; L.push({ x, z, y: groundY(x, z) }); addCirc(x, z, .25, 4); };
+  for (let x = -172; x < 158; x += 11) { ad(x + 5.5, zc(x + 5.5) + hw(x + 5.5) + 2.6); ad(x + 5.5, zc(x + 5.5) - hw(x + 5.5) - 2.6); } for (let i = 0; i < 6; i++) for (const s of [-1, 1]) ad(lerp(-84, -30, i / 5) - s * 2, lerp(-62.4, -46.4, i / 5) + s * 7.4); for (const b of BRIDGES) for (const s of [-1, 1]) for (const e of [-1, 1]) ad(b + s * 5.6, zc(b) + e * (hw(b) + 3)); for (const [x, z] of [[28, 72], [44, 72], [28, 104], [44, 104], [10, 86], [62, 86], [-6, -30], [-6, -56], [26, -30], [26, -58], [66, 22], [53, -112], [67, -112], [44, -128], [76, -128], [-90, 104], [-120, 104], [-118, 48], [-92, 48]]) ad(x, z);
+  lampsAt(scene, M, W, L);
   // colonnes Morris, bancs, terrasse de café, métro
   const P = new Kit(), poster = mat(0xffffff, { map: tex(cv(512, 256, g => { g.fillStyle = '#f3c63c'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#c8252d'; g.fillRect(256, 0, 256, 256); for (const [x, c, d] of [[128, '#0f3f8c', '#f3c63c'], [384, '#fff4dc', '#c8252d']]) { g.strokeStyle = c; g.lineWidth = 10; g.beginPath(); for (let a = 0; a < 15; a += .15) { const r = 4 + a * 3.6; g.lineTo(x + Math.cos(a) * r, 118 + Math.sin(a) * r); } g.stroke(); g.fillStyle = c; g.textAlign = 'center'; g.font = '900 34px Impact,sans-serif'; g.fillText('CE SOIR', x, 44); g.fillText('ANATOLE', x, 214); g.font = '700 17px sans-serif'; g.fillText("l'escargot chanteur", x, 238); } })), roughness: .6 });
   for (const [x, z] of [[24, 60], [-80, -48], [-6, -16], [-84, 44], [56, 12]]) { const [X, Z] = T.free(x, z, 1.6), y = groundY(X, Z); P.cyl('green', .85, .95, .7, X, y + .35, Z, 20); P.cyl('poster', .78, .78, 2.3, X, y + 1.8, Z, 24); P.cyl('green', 1.05, .85, .35, X, y + 3.1, Z, 20); P.lathe('green', [[1, 0], [.95, .3], [.5, .75], [.15, .95], [.05, 1.4]], X, y + 3.25, Z, 20); addCirc(X, Z, 1, 5); }

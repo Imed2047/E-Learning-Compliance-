@@ -1,15 +1,17 @@
 // Géographie de ce Paris miniature : la Seine, l'île, la butte, les ponts, les obstacles.
 import { smooth, clamp } from './kit.js';
+import { NAN as N } from './ville.js';
 
-export const RIVER_Y = -3.6, BRIDGES = [-105, -45, 5, 68], BOUNDS = { x0: -178, x1: 160, z0: -168, z1: 135 };
-export const HILL = { x: 60, z: -135, r: 24, R: 62, h: 20 };
-export const zc = x => { const a = Math.min(Math.abs(x), 180); return 10 + 45 * (a / 180) ** 2 + (Math.abs(x) - a) * .5; };
-export const hw = x => 13 + 17 * Math.exp(-(((x - 95) / 42) ** 4));
-export const onIsland = (x, z, m = 0) => Math.abs((x - 95) / (36 + m)) ** 3 + Math.abs((z - zc(x)) / (16.5 + m)) ** 3 < 1;
+export const RIVER_Y = -3.6, BRIDGES = N ? [] : [-105, -45, 5, 68], BOUNDS = N ? { x0: -160, x1: 160, z0: -120, z1: 146 } : { x0: -178, x1: 160, z0: -168, z1: 135 };
+export const LAKE = { x: 98, z: 38, a: 24, b: 12 }, lakeD = (x, z, m = 0) => N ? Math.hypot((x - LAKE.x) / (LAKE.a + m), (z - LAKE.z) / (LAKE.b + m)) : 9;
+export const HILL = N ? { x: 136, z: 84, r: 4, R: 30, h: 9 } : { x: 60, z: -135, r: 24, R: 62, h: 20 };
+export const zc = x => { if (N) return -140 + 7 * Math.sin(x / 60); const a = Math.min(Math.abs(x), 180); return 10 + 45 * (a / 180) ** 2 + (Math.abs(x) - a) * .5; };
+export const hw = x => N ? 16 : 13 + 17 * Math.exp(-(((x - 95) / 42) ** 4));
+export const onIsland = (x, z, m = 0) => !N && Math.abs((x - 95) / (36 + m)) ** 3 + Math.abs((z - zc(x)) / (16.5 + m)) ** 3 < 1;
 export const inBand = (x, z, m = 0) => Math.abs(z - zc(x)) < hw(x) + m;
 export const onBridge = (x, z) => inBand(x, z, 3) && BRIDGES.some(b => Math.abs(x - b) < 4.1);
-export const wet = (x, z) => inBand(x, z, .7) && !onIsland(x, z, -.9) && !onBridge(x, z);
-export const landY = (x, z) => HILL.h * (1 - smooth(HILL.r, HILL.R, Math.hypot(x - HILL.x, z - HILL.z))); // le sol, sans les ponts
+export const wet = (x, z) => lakeD(x, z, .3) < 1 || inBand(x, z, .7) && !onIsland(x, z, -.9) && !onBridge(x, z);
+export const landY = (x, z) => HILL.h * (1 - smooth(HILL.r, HILL.R, Math.hypot(x - HILL.x, z - HILL.z))) - (N ? 1.7 * (1 - smooth(.72, 1.12, lakeD(x, z))) : 0); // le sol, sans les ponts
 export function groundY(x, z) {
   let y = landY(x, z);
   if (onBridge(x, z)) {
