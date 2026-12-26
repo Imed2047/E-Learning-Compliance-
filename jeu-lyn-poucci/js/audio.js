@@ -45,7 +45,7 @@ export const hasVoice = (who, t) => !!VOIX[hash(who + '|' + t)];
 export function hush() { vid++; if (vs) { try { vs.stop(); } catch { } vs = null; } music?.gain.setTargetAtTime(level, ac.currentTime, .3); }
 export async function talk(who, t) { // joue la phrase et attend sa fin ; false si elle n'est pas disponible
   const my = ++vid; if (vs) { try { vs.stop(); } catch { } vs = null; } await voices; const b = VOIX[hash(who + '|' + t)]; if (!b || !ac) return false; if (my !== vid) return true;
-  const raw = Uint8Array.from(atob(b), c => c.charCodeAt(0)); let buf; try { buf = await new Promise((ok, no) => { const p = ac.decodeAudioData(raw.buffer, ok, no); p?.catch?.(no); }); } catch { return false; } if (my !== vid) return true;
+  const bin = atob(b), raw = new Uint8Array(bin.length); for (let i = 0; i < raw.length; i++) raw[i] = bin.charCodeAt(i); let buf; try { buf = await new Promise((ok, no) => { const p = ac.decodeAudioData(raw.buffer, ok, no); p?.catch?.(no); }); } catch { return false; } if (my !== vid) return true;
   if (!vg) { vg = ac.createGain(); vg.gain.value = 1.15; vg.connect(ac.destination); an = ac.createAnalyser(); an.fftSize = 256; vg.connect(an); } const s = vs = ac.createBufferSource(); s.buffer = buf; s.connect(vg); music.gain.setTargetAtTime(Math.min(level, .1), ac.currentTime, .08); s.start(ac.currentTime + (who === 'P' ? .32 : .05));
   await Promise.race([new Promise(r => s.onended = r), new Promise(r => setTimeout(r, buf.duration * 1000 + 1500))]); if (vs === s) { vs = null; music.gain.setTargetAtTime(level, ac.currentTime, .3); } return true;
 }
