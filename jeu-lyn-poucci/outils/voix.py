@@ -6,9 +6,9 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np, sherpa_onnx as so
 phr, mod, out, cache, *w = sys.argv[1:]
 # voix (0-4 femmes, 5-9 hommes), hauteur, vitesse. Peu de changement de hauteur : c'est ce qui sonne robot.
-WHO = {'L': (1, 1.08, .98), 'P': (8, 1.17, .98), 'A': (9, 1.0, 1.0), 'M': (3, 1.1, 1.0), 'F': (0, 1.0, 1.0),
-       'N': (0, 1.18, .92), 'W': (3, 1.0, 1.0), 'B': (6, .97, 1.0), 'C': (7, 1.06, .97), 'O': (2, 1.1, .95), 'Q': (2, .97, .85), 'S': (9, .95, .97),
-       'R': (0, 1.06, 1.04), 'H': (8, 1.0, .97), 'Z': (3, 1.13, 1.02), 'G': (7, 1.14, 1.0), 'V': (7, 1.0, .95), 'K': (0, 1.08, 1.06), 'T': (8, .96, .9)}
+WHO = {'L': (0, 1.13, .97), 'P': (5, 1.1, .97), 'A': (9, 1.0, 1.0), 'M': (3, 1.1, 1.0), 'F': (1, .94, 1.0),
+       'N': (1, 1.1, .92), 'W': (3, 1.0, 1.0), 'B': (6, .97, 1.0), 'C': (7, 1.06, .97), 'O': (2, 1.1, .95), 'Q': (2, .97, .85), 'S': (9, .95, .97),
+       'R': (1, 1.0, 1.04), 'H': (8, 1.0, .97), 'Z': (3, 1.13, 1.02), 'G': (7, 1.14, 1.0), 'V': (7, 1.0, .95), 'K': (6, 1.12, 1.06), 'T': (8, .96, .9)}
 def h(s):
     x = 0x811c9dc5
     for c in map(ord, s): x = ((x ^ c) * 0x01000193) & 0xffffffff
@@ -27,7 +27,7 @@ def one(p):
     if os.path.exists(f): return json.load(open(f))
     best = None
     for essai in range(3):
-        g = so.GenerationConfig(); g.sid = v; g.speed = vit / pit * (1 - .04 * essai); g.num_steps = 10 + 2 * essai; g.extra = {'lang': 'fr'}
+        g = so.GenerationConfig(); g.sid = v; g.speed = vit / pit * (1 - .04 * essai); g.num_steps = 14 + essai; g.extra = {'lang': 'fr'}
         s = T.generate(txt, g); a = np.array(s.samples, np.float32); q = 1.
         if O:
             z = O.create_stream(); b = np.frombuffer(ff(a, s.sample_rate, '-ar', '16000', '-f', 'f32le'), np.float32); m = np.zeros(8000, np.float32); z.accept_waveform(16000, np.concatenate([m, b, m])); O.decode_stream(z)
@@ -35,7 +35,7 @@ def one(p):
         if not best or q > best[0]: best = (q, a, s.sample_rate, z.result.text if O else '')
         if q > .8: break
     q, a, r, dit = best
-    mp3 = ff(a, r, '-af', f'asetrate={int(r * pit)},aresample=24000,highpass=f=70,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.06,loudnorm=I=-16:TP=-1.5,aresample=24000', '-ac', '1', '-b:a', '40k', '-map_metadata', '-1', '-f', 'mp3')
+    mp3 = ff(a, r, '-af', f'asetrate={int(r * pit)},aresample=44100,highpass=f=70,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.06,loudnorm=I=-16:TP=-1.5,aresample=32000', '-ac', '1', '-b:a', '56k', '-map_metadata', '-1', '-f', 'mp3')
     o = [h(who + '|' + key), base64.b64encode(mp3).decode(), round(q, 2), dit]; json.dump(o, open(f, 'w')); return o
 if __name__ == '__main__':
     os.makedirs(cache, exist_ok=True); D = json.load(open(phr)); D = {'voix': D} if isinstance(D, list) else D  # une liste : Paris ; un dictionnaire : un paquet par enquête
