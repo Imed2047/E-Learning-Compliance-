@@ -30,7 +30,6 @@ export const CASES = {
     },
     amis: { C: [126, -22, 'Moi ? Je ne suis pas Léon. Je suis… euh… un buisson. Voilà, un buisson qui parle.'], R: [-20, 34, 'J’ai vu quelqu’un grimper aux tours, cette nuit. Mais moi, j’ai le vertige !'], V: [20, 100, 'Les couleurs des tours ? Pfff. Les miennes sont bien plus belles.'], H: [122, 48, 'Je répare mon barrage. Ma queue est plate comme une pelle, c’est très pratique.'], Z: [-70, -20, 'Je saute, je saute, mais je ne grimpe pas. Mes pattes glissent !'], G: [-56, 84, 'Aïe ! Pardon, je pique. J’ai trouvé une plume bleue, elle est à Pablo.'] },
     suspects: [['C', 'Vert. Ou bleu. Ou rose. Ça dépend.', null], ['R', 'Rousse. Une grosse queue touffue.', 'Non : Rita a le vertige, et sa queue est toute droite.'], ['V', 'De toutes les couleurs. Très fier.', 'Non : Pablo n’a que deux pattes.'], ['H', 'Brun. Une queue plate comme une pelle.', 'Non : la queue d’Hector est plate, pas enroulée.'], ['Z', 'Beige. Saute partout.', 'Non : Zoé ne sait pas grimper.'], ['G', 'Plein de piquants. Très poli.', 'Non : Gédéon reste toujours de la même couleur.']],
-    chanson: ['Nimbus a pleuré', 'sur les tours sans bleu', 'Léon l’a peinte', 'la moitié des cieux', 'Il voulait flotter', 'comme un gros coton', 'et changer de peau', 'plus haut que Léon'],
   },
   brioche: {
     titre: 'La brioche géante', resume: 'Awa avait préparé la plus grosse brioche du monde pour la fête. Ce matin, il ne reste que des miettes !', client: 'W', coupable: 'Q', jour: [.3, .72], icone: 'brioche',
@@ -48,7 +47,6 @@ export const CASES = {
     },
     amis: { Q: [-124, -76, 'Zzz… bêêê… Je n’ai pas dormi, je suis très… zzz… réveillée.'], S: [-96, -84, 'Moi, la nuit, je garde la barrière. Et je n’ai pas de bonnet : regarde mes belles cornes !'], R: [-66, 6, 'Une brioche ? Je préfère le fromage. Et mes poils sont lisses, lisses, lisses.'], H: [40, -102, 'J’ai nagé toute la nuit. Rien vu passer dans l’eau, foi de castor !'], K: [100, 22, 'Coin ! La brioche, je l’aime trempée dans le lac. Mais là, coin, il n’y en avait pas.'], Z: [-118, -34, 'J’ai entendu de petits pas : toc, toc, toc. Comme des chaussures en bois !'] },
     suspects: [['Q', 'Toute blanche. Bâille sans arrêt.', null], ['S', 'Laine grise. Deux grandes cornes.', 'Non : avec ses cornes, Frisé ne peut pas mettre de bonnet.'], ['R', 'Rousse. Raffole du fromage.', 'Non : Rita a des pattes douces, pas des sabots.'], ['H', 'Brun. Nage comme un champion.', 'Non : Hector nage très bien.'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin a des plumes, pas des poils frisés.'], ['Z', 'Beige. Croque des carottes.', 'Non : Zoé n’a pas de sabots.']],
-    chanson: ['Dans la nuit d’hier', 'Pelote a marché', 'les deux yeux fermés', 'le bonnet mouillé', 'Sur une brioche', 'plus grosse qu’un lit', 'elle a fait un somme', 'jusqu’à midi'],
   },
   fantome: {
     titre: 'Le fantôme du théâtre', resume: 'Chaque nuit, quelqu’un fait « Ouuuh ! » au théâtre des Amandiers. Prends ta lampe, on enquête dans le noir !', client: 'B', coupable: 'O', jour: [1, 1], icone: 'lune',
@@ -66,10 +64,8 @@ export const CASES = {
     },
     amis: { O: [-10, 118, 'Hou ! Oh, pardon, j’ai le hoquet. Non, non, je ne chante pas du tout. Bonne nuit !'], T: [-70, 30, 'Miaou. La nuit, je me promène sur les toits. Mais je n’ai pas d’ailes, hélas.'], V: [-120, -56, 'Je dormais ! On ne réveille pas un paon. La beauté a besoin de sommeil.'], N: [84, -30, 'Je flotte toute la nuit. J’ai vu passer deux grands yeux jaunes, tout ronds !'], K: [122, 24, 'Coin… zzz… Moi, je dis coin. Je n’ai jamais dit ouh de ma vie.'], G: [20, 34, 'La nuit, je cherche des vers de terre. Ça se mange sans bruit.'] },
     suspects: [['O', 'De gros yeux jaunes. Très timide.', null], ['T', 'Noir et blanc. Vit sur les toits.', 'Non : Ficelle voit bien la nuit, mais il ne sait pas voler.'], ['V', 'Bleu et vert. Ne pense qu’à sa beauté.', 'Non : la nuit, Pablo dort.'], ['N', 'Tout blanc. Flotte dans le ciel.', 'Non : Nimbus flotte, mais il n’a pas de plumes.'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin dit coin, pas ouh.'], ['G', 'Plein de piquants. Sort la nuit.', 'Non : les piquants de Gédéon ne sont pas des plumes.']],
-    chanson: ['Olga la chouette', 'chantait dans le noir', 'cachée dans les plis', 'du grand rideau noir', 'On criait : « Fantôme ! »', 'c’était une voix', 'douce comme un pull', 'plus douce que ça'],
   },
 };
-export const REFRAIN = ['Tourne, tourne donc', 'nuage de Nanterre', 'Bleu comme le ciel', 'vert comme la terre', 'Dix-huit grandes tours', 'chantent dans le vent', 'Tourne, tourne encore', 'tout doucement !'];
 export const CHAT = ['Bonjour ! Tu enquêtes ? Moi, je cherche mon parapluie.', 'La gare est juste sous le pont. Le train passe au-dessus de nos têtes !', 'Ce serpent géant, mes enfants lui disent bonjour tous les matins.', 'Tu as vu le lac ? Les canards y tiennent des réunions.', 'Appuie sur Carte pour voyager plus vite.', 'Douze petits nuages dorés se cachent dans la ville. J’en ai compté deux !', 'Une brioche de Nanterre, un bon livre, et je suis heureuse.', 'Il est très élégant, ton chien, avec sa casquette.', 'De la colline, on voit la Grande Arche !'];
 
 // Tout ce qui est dit pendant les énigmes. title : titre du panneau ; les autres textes sont lus à voix haute.

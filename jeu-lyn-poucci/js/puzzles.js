@@ -16,7 +16,7 @@ export function openPuzzle(id, api) {
     const P = $('#puzzle'), body = $('#pBody'), msg = $('#pMsg'), P1 = !api.cas ? PUZ[id] : id !== 'coupable' ? PUZK[id] || PUZS[id] || PUZE[id] || PUZN[id] : (api.khen ? coupableK : api.sortie ? coupableS : api.ecole ? coupableE : coupable)(api.cas); let help = () => { }, over = false;
     $('#pTitle').textContent = P1.title; body.replaceChildren(); P.className = 'sheet ' + (P1.side ? 'side' : ''); P.hidden = false;
     let last = []; const say = (t, k = '', more = []) => { msg.textContent = insec(t); msg.className = k; last = [['L', t], ...more.map(m => ['L', m])]; return api.speakAll(last); };
-    { const b = $('#pRok'), t = api.rokya?.(id) && P1.rokya; b.hidden = !t; b.onclick = () => { A.sfx.clue(); msg.textContent = insec(t); msg.className = 'rok'; last = [['Y', t]]; api.speakAll(last); }; }
+    { const b = $('#pRok'), t = api.rokya?.(id) && P1.rokya; b.hidden = !t; b.textContent = (api.khen ? 'Aïcha' : 'Rokya') + ' a une idée !'; b.onclick = () => { A.sfx.clue(); msg.textContent = insec(t); msg.className = 'rok'; last = [['Y', t]]; api.speakAll(last); }; }
     $('#pHear').onclick = () => api.speakAll(last);
     // Petit écran : l'énigme rétrécit juste assez pour que toutes les réponses soient visibles sans faire défiler
     let z = 1, tient = null, prevu = 0; const mini = id === 'coupable' ? innerHeight > 620 ? 1 : .72 : .6, ajuste = () => { prevu = 0; if (over) return; while (z > mini && P.scrollHeight - P.clientHeight > 3) body.style.zoom = z = Math.max(mini, z - .04); }, remet = () => { z = 1; body.style.zoom = ''; ajuste(); };

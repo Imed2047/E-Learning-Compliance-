@@ -30,7 +30,6 @@ export const CASES = {
     },
     amis: { J: [-32, -8, 'Bon… jour… Je… vais… à la… récré. J’y… serai… jeudi.'], A: [-40, -28, 'Moi aussi, je porte ma maison ! Mais je glisse sur mon ventre, je n’ai pas une seule patte.'], Z: [34, -22, 'Moi, j’arrive toujours la première. Hop, hop ! Attendez, vous disiez quoi ?'], K: [16, -40, 'Coin ! Sans récré, je n’ai personne à éclabousser.'], G: [-60, -26, 'Je dors dans un tas de feuilles. C’est très joli, mais ce n’est pas sur mon dos.'], H: [40, -4, 'La salade ? Beurk. Moi, je croque du bois. Surtout les crayons.'] },
     suspects: [['J', 'Verte. Prend tout son temps.', null], ['A', 'Roule des yeux. Chante bien.', 'Non : Anatole porte sa maison, mais il n’a pas de pattes.'], ['Z', 'Beige. Saute partout.', 'Non : Zoé court beaucoup trop vite.'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin n’a que deux pattes.'], ['G', 'Plein de piquants. Très poli.', 'Non : Gédéon a des piquants sur le dos, pas une maison.'], ['H', 'Brun. Croque du bois.', 'Non : Hector n’aime pas du tout la salade.']],
-    chanson: ['Lambine a marché', 'du lundi matin', 'jusqu’au samedi', 'pour jouer enfin', 'Mais la cloche sonne', 'toujours bien trop tôt', 'elle a pris la cloche', 'sous son gros manteau'],
   },
   livre: {
     titre: 'Les mots envolés', resume: 'À la bibliothèque de l’école, les mots s’envolent des livres ! Les pages deviennent toutes blanches.', client: 'U', coupable: 'D', jour: [.3, .78], icone: 'livre',
@@ -48,7 +47,6 @@ export const CASES = {
     },
     amis: { D: [-30, -30, 'Pouf ! Moi ? Je suis un cerf-volant. Oui, un cerf-volant qui parle. Burp… pardon.'], O: [14, -26, 'Hou ! J’ai des ailes, mais je ne mange pas les mots. Je les lis, avant de dormir.'], N: [32, -30, 'La fumée, ce n’est pas moi ! Moi, je fais de la pluie, pas du feu.'], T: [-36, -4, 'Miaou. J’adore dormir sur les livres. Mais les manger ? Jamais !'], R: [36, -2, 'Je sors du bois, pas d’un livre. Même si on parle de moi dans plein de fables !'], V: [40, -40, 'Des mots ? Moi, je préfère les miroirs. On y voit des images bien plus belles.'] },
     suspects: [['D', 'Plié en quatre. Un peu timide.', null], ['O', 'De gros yeux jaunes. Lit beaucoup.', 'Non : Olga a des ailes, mais elle est en plumes, pas en papier.'], ['N', 'Tout blanc. Flotte dans le ciel.', 'Non : Nimbus fait de la pluie, pas de la fumée.'], ['T', 'Noir et blanc. Dort sur les livres.', 'Non : Ficelle n’a pas d’ailes.'], ['R', 'Rousse. Raffole du fromage.', 'Non : Rita préfère le fromage aux mots.'], ['V', 'Bleu et vert. Ne pense qu’à sa beauté.', 'Non : Pablo ne sort pas d’un livre.']],
-    chanson: ['Un dragon plié', 'dans un vieux cahier', 'cherchait une fin', 'pour se consoler', 'Il a pris des mots', 'un peu de travers', 'on lui en offrit', 'pour tout un hiver'],
   },
   envers: {
     titre: 'L’école à l’envers', resume: 'Ce matin, à l’école, tout est à l’envers : le dessert avant l’entrée, et l’horloge qui recule !', client: 'I', coupable: 'X', jour: [0, .5], icone: 'robot',
@@ -66,10 +64,8 @@ export const CASES = {
     },
     amis: { X: [-34, -28, 'Bip ! Bonsoir, il est midi. Je ne suis pas du tout en panne. Au revoir, entrez !'], H: [40, -4, 'J’ai rongé un pied de chaise. Mais seulement un ! Et la nuit, je dors comme une bûche.'], C: [12, -34, 'Je me suis déguisé en tableau. Un élève a écrit la date sur mon ventre !'], S: [-36, 4, 'Moi, je fonce tout droit, sur mes quatre sabots. Jamais à l’envers.'], Q: [38, -34, 'Zzz… À l’envers ? Moi, je dors aussi bien… zzz… la tête en bas.'], K: [-30, -44, 'Coin ! Ou plutôt : nioc ! Vous voyez, moi aussi je sais parler à l’envers.'] },
     suspects: [['X', 'Brillant. Toujours prêt à aider.', null], ['H', 'Brun. Croque du bois.', 'Non : Hector mange du bois, pas des piles.'], ['C', 'Vert. Ou bleu. Ou rose. Ça dépend.', 'Non : Léon change de couleur, mais il ne clignote pas.'], ['S', 'Laine grise. Deux grandes cornes.', 'Non : Frisé a deux cornes, pas une antenne.'], ['Q', 'Toute blanche. Bâille sans arrêt.', 'Non : Pelote dort tout le temps !'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin marche sur ses deux pattes, il ne roule pas.']],
-    chanson: ['Bip a tout rangé', 'du sol au plafond', 'les chaises en l’air', 'le chat dans le fond', 'Il suffit parfois', 'd’une main d’amie', 'pour qu’à l’endroit tourne', 'le cœur de la vie'],
   },
 };
-export const REFRAIN = ['Sonne, sonne donc', 'cloche de l’école', 'Vert comme la cour', 'bleu comme la colle', 'Rokya et Lyn', 'chantent dans le vent', 'Sonne, sonne encore', 'tout doucement !'];
 export const CHAT = ['Tu es une vraie détective ? Trop bien ! Moi, plus tard, je serai dompteuse de baleines.', 'Tu connais Rokya ? Elle court très vite, et elle a toujours une idée.', 'La tour de l’horloge est la plus haute de l’école. De là-haut, on voit les Tours Nuages !', 'À la cantine, il y a de la purée en forme de volcan. C’est délicieux.', 'Appuie sur Carte pour aller plus vite.', 'Douze étoiles dorées se cachent dans l’école. J’en ai vu une près de la clôture !', 'Dans le potager, j’ai planté un bonbon. J’attends l’arbre à bonbons.', 'Il est trop mignon, ton chien ! Je peux caresser sa casquette ?', 'Dans le labo, il y a une vraie fusée. Enfin, presque vraie.'];
 
 // Tout ce qui est dit pendant les énigmes. title : titre du panneau ; rokya : son idée ; le reste est lu à voix haute.

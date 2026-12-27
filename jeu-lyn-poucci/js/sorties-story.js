@@ -29,7 +29,6 @@ export const CASES = {
     },
     amis: { f: [-10, -22, 'Bonjour, grande dame ! Enfin… petite dame. Je passe, je passe, je suis très occupée !'], A: [14, -24, 'Moi, j’ai toujours été petit. On s’y habitue, tu sais.'], U: [-40, -14, 'Du sucre ? Moi, je préfère le fromage. Et les livres !'], X: [42, -16, 'Bip ! Alerte : ma télécommande est devenue un immeuble.'], J: [-14, -36, 'Petite ou grande… de toute façon… j’arriverai… en retard.'], K: [18, -40, 'Coin ! J’ai trouvé une flaque d’encre. C’est devenu mon lac !'] },
     suspects: [['f', 'Rouge et brune. Toujours pressée.', null], ['A', 'Roule des yeux. Porte sa maison.', 'Non : Anatole n’a pas une seule patte.'], ['U', 'Grise. Porte des lunettes.', 'Non : Mirabelle n’a que quatre pattes.'], ['X', 'Brillant. Fait bip.', 'Non : Bip n’a qu’une seule antenne, et il roule.'], ['J', 'Verte. Prend tout son temps.', 'Non : Lambine marche toute seule, jamais en file.'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin n’a que deux pattes.']],
-    chanson: ['La petite fourmi', 'rêvait de copains', 'Elle a mis le monde', 'au creux de sa main', 'Quand on est petit', 'on voit les étoiles', 'dans un grain de sucre', 'dans un bout de toile'],
   },
   musee: {
     titre: 'Le musée qui se réveille', lieu: 'Sortie au musée', ou: 'le musée', reste: 'dans le musée', resume: 'La classe dort au musée ! À minuit, les statues se réveillent… et le grand dinosaure a perdu un os.', client: 'g', coupable: 'r', jour: [1, 1], icone: 'dino',
@@ -49,7 +48,6 @@ export const CASES = {
     },
     amis: { r: [-12, -22, 'Rrrou ? Je suis une statue. Oui, une statue. Les statues ne bougent pas… atchoum !'], T: [14, -24, 'Miaou. La nuit, je dors sur les coussins des rois. Ils ne disent rien.'], R: [-40, -14, 'J’ai une belle queue et de bonnes dents, mais je suis née dans un terrier, moi !'], O: [42, -16, 'Hou ! Un bel œuf, cette vitrine. Mais moi, je n’ai jamais eu de dents.'], V: [-14, -36, 'On m’a pris pour un tableau. C’est normal, je suis magnifique.'], K: [18, -40, 'Coin ! Je suis sorti d’un œuf, comme tout le monde. Quoi ? Pas toi ?'] },
     suspects: [['r', 'Vert et orange. Éternue souvent.', null], ['T', 'Noir et blanc. Dort partout.', 'Non : Ficelle a une longue queue, mais il ne sort pas d’un œuf.'], ['R', 'Rousse. Très élégante.', 'Non : Rita est née dans un terrier, pas dans un œuf.'], ['O', 'De gros yeux jaunes. Dit hou.', 'Non : Olga n’a pas de dents.'], ['V', 'Bleu et vert. Ne pense qu’à sa beauté.', 'Non : Pablo a une longue queue, mais pas de dents.'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin a une toute petite queue.']],
-    chanson: ['Un petit dino', 'dans la nuit du musée', 'cherchait un câlin', 'pour se rassurer', 'La maison, tu sais', 'ce n’est pas des murs', 'c’est une main douce', 'quand la nuit est dure'],
   },
   foret: {
     titre: 'La forêt sans lumière', lieu: 'Sortie en forêt', ou: 'la forêt', reste: 'dans la forêt', resume: 'Classe verte dans la forêt ! Mais ce soir, toutes les lucioles ont disparu. Qui a volé la lumière ?', client: 'v', coupable: 'c', jour: [.82, 1], icone: 'luciole',
@@ -69,7 +67,6 @@ export const CASES = {
     },
     amis: { c: [-12, -22, 'Moi ? Je suis un parasol. Un petit parasol tout simple. Il fait… très sombre, non ?'], A: [14, -24, 'La pluie, j’adore ça ! Et tu sais quoi ? Les escargots aussi n’ont qu’un seul pied.'], O: [-40, -14, 'Hou ! Le noir ? C’est mon moment préféré de la journée. Enfin, de la nuit.'], N: [42, -16, 'Hier, j’ai fait une belle averse. Ce matin, il y avait des champignons partout !'], G: [-14, -36, 'J’aime la terre mouillée, on y trouve d’excellents vers. Tu en veux un ?'], H: [18, -40, 'Un chapeau ? Pour quoi faire ? J’ai déjà un casque de chantier.'] },
     suspects: [['c', 'Orange. Tremble comme une feuille.', null], ['A', 'Roule des yeux. Aime la pluie.', 'Non : Anatole n’a qu’un seul pied, lui aussi, mais il n’a pas de grand chapeau.'], ['O', 'De gros yeux jaunes. Vit la nuit.', 'Non : Olga adore le noir.'], ['N', 'Tout blanc. Flotte dans le ciel.', 'Non : Nimbus flotte, il n’a pas de pied du tout.'], ['G', 'Plein de piquants. Très poli.', 'Non : Gédéon a quatre pattes.'], ['H', 'Brun. Croque du bois.', 'Non : Hector ne pousse pas après la pluie.']],
-    chanson: ['Quand la nuit descend', 'sur le bord du bois', 'un petit chapeau', 'tremble un peu de froid', 'Une luciole', 'vient lui dire bonsoir', 'et voilà qu’il aime', 'les étoiles du soir'],
   },
   aqua: {
     titre: 'Les perles de la baleine', lieu: 'Sortie à l’aquarium', ou: 'l’aquarium', reste: 'sous l’eau', resume: 'À l’aquarium, Lyn et Poucci plongent dans une bulle magique ! Les perles de la baleine ont disparu.', client: 'm', coupable: 'o', jour: [.1, .45], icone: 'pieuvre',
@@ -89,7 +86,6 @@ export const CASES = {
     },
     amis: { o: [-12, -22, 'Blop ! Je suis un rocher. Un rocher rouge. Non, vert. Oh, zut.'], C: [14, -24, 'Moi aussi, je change de couleur. Mais j’ai des os, touche mon coude !'], A: [-40, -14, 'Pas d’os, pas de bras… Pour jouer de l’accordéon, c’est embêtant.'], J: [42, -16, 'Dans l’eau… je nage… presque vite. Tu as vu ? Tu… as… vu ?'], H: [-14, -36, 'Je construis un barrage. Quoi ? On est déjà sous l’eau ? Ah, zut.'], U: [18, -40, 'Je me faufile partout, c’est vrai. Mais avec deux petites mains seulement.'] },
     suspects: [['o', 'Violette. Ou rouge. Ou bleue.', null], ['C', 'Vert. Ou rose. Ça dépend.', 'Non : Léon change de couleur, mais il a des os.'], ['A', 'Roule des yeux. Chante bien.', 'Non : Anatole n’a pas un seul bras.'], ['J', 'Verte. Prend tout son temps.', 'Non : avec sa carapace, Lambine ne passe pas dans les petits trous.'], ['H', 'Brun. Nage très bien.', 'Non : Hector ne crache pas d’encre.'], ['U', 'Grise. Se faufile partout.', 'Non : Mirabelle n’a pas huit bras.']],
-    chanson: ['Dans le bleu tout bleu', 'une pieuvre attend', 'huit petits bracelets', 'pour huit grands enfants', 'La baleine chante', 'juste au-dessus d’eux', 'une ronde douce', 'pour les amoureux'],
   },
   espace: {
     titre: 'Mission sur la Lune', lieu: 'Sortie dans l’espace', ou: 'la Lune', reste: 'sur la Lune', resume: 'La sortie au planétarium devient un vrai voyage ! Sur la Lune, quelqu’un a volé la lumière des étoiles.', client: 's', coupable: 'z', jour: [1, 1], icone: 'fusee',
@@ -109,10 +105,8 @@ export const CASES = {
     },
     amis: { z: [-12, -22, 'Zioup ! Je suis un Terrien tout à fait normal. J’aime le… pain, et les… mardis.'], X: [14, -24, 'Bip ! Je suis fabriqué à Nanterre, sur la Terre. C’est écrit sous mon pied.'], N: [-40, -14, 'Il n’y a pas de vent, ici. Je ne sais plus de quel côté aller !'], K: [42, -16, 'Coin ! J’ai deux ailes, mais dans l’espace, ça ne sert à rien du tout.'], O: [-14, -36, 'Hou ! Une nuit qui ne finit jamais. C’est le paradis des chouettes.'], C: [18, -40, 'J’essaie de devenir gris comme la Lune. Tu me vois encore ? Zut.'] },
     suspects: [['z', 'Vert. Dit zioup.', null], ['X', 'Brillant. Fait bip.', 'Non : Bip a été fabriqué sur la Terre.'], ['N', 'Tout blanc. Flotte partout.', 'Non : Nimbus flotte, il ne laisse pas de traces.'], ['K', 'Tête verte. Dit toujours coin.', 'Non : Colin vole avec ses ailes, pas en soucoupe.'], ['O', 'De gros yeux jaunes. Vit la nuit.', 'Non : Olga a deux grands yeux, pas trois.'], ['C', 'Vert. Ou bleu. Ou rose. Ça dépend.', 'Non : Léon n’a pas douze doigts.']],
-    chanson: ['Tout là-haut, là-haut', 'un petit bonhomme', 'écrit dans le ciel', 'comme sur une gomme', 'Il cherche un copain', 'sur la boule bleue', 'viens, je te réponds', 'on joue tous les deux'],
   },
 };
-export const REFRAIN = ['Viens, prends ta besace', 'on part en voyage', 'Un pas dans la classe', 'un pas dans les nuages', 'Rokya et Lyn', 'chantent dans le vent', 'Une énigme encore', 'et la vie devant !'];
 export const START_N = [0, -4];
 
 // Tout ce qui est dit pendant les énigmes. title : titre du panneau ; rokya : son idée ; le reste est lu à voix haute.
