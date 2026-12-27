@@ -4,6 +4,7 @@ import { cv, rng } from './kit.js';
 import { PUZN, coupable } from './nanterre-puzzles.js';
 import { PUZE, coupableE } from './ecole-puzzles.js';
 import { PUZS, coupableS } from './sorties-puzzles.js';
+import { PUZK, coupableK } from './khenchela-puzzles.js';
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const btn = (h, f, c = '') => { const b = el('button', c, h); b.type = 'button'; b.onclick = f; return b; };
 const mix = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -12,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 export const insec = t => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); // pas de « ! » seul en début de ligne
 export function openPuzzle(id, api) {
   return new Promise(res => {
-    const P = $('#puzzle'), body = $('#pBody'), msg = $('#pMsg'), P1 = !api.cas ? PUZ[id] : id !== 'coupable' ? PUZS[id] || PUZE[id] || PUZN[id] : (api.sortie ? coupableS : api.ecole ? coupableE : coupable)(api.cas); let help = () => { }, over = false;
+    const P = $('#puzzle'), body = $('#pBody'), msg = $('#pMsg'), P1 = !api.cas ? PUZ[id] : id !== 'coupable' ? PUZK[id] || PUZS[id] || PUZE[id] || PUZN[id] : (api.khen ? coupableK : api.sortie ? coupableS : api.ecole ? coupableE : coupable)(api.cas); let help = () => { }, over = false;
     $('#pTitle').textContent = P1.title; body.replaceChildren(); P.className = 'sheet ' + (P1.side ? 'side' : ''); P.hidden = false;
     let last = []; const say = (t, k = '', more = []) => { msg.textContent = insec(t); msg.className = k; last = [['L', t], ...more.map(m => ['L', m])]; return api.speakAll(last); };
     { const b = $('#pRok'), t = api.rokya?.(id) && P1.rokya; b.hidden = !t; b.onclick = () => { A.sfx.clue(); msg.textContent = insec(t); msg.className = 'rok'; last = [['Y', t]]; api.speakAll(last); }; }

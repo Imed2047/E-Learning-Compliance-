@@ -32,16 +32,16 @@ Object.assign(pics, {
   patte: '<g fill="#ff9414"><ellipse cx="20" cy="27" rx="9" ry="8"/><ellipse cx="8" cy="17" rx="4" ry="5"/><ellipse cx="16" cy="9" rx="4" ry="5"/><ellipse cx="25" cy="9" rx="4" ry="5"/><ellipse cx="33" cy="17" rx="4" ry="5"/></g>',
   croissantL: '<path d="M27 4A16 16 0 1 0 36 27A13 13 0 0 1 27 4Z" fill="#ffe28a" stroke="#c99a16" stroke-width="1.500"/>', rond: '<circle cx="20" cy="20" r="13" fill="#59c0e8" stroke="#2a7fa8" stroke-width="2.500"/>',
 });
-const svgB = (w, h, c, lab, cl = '') => `<svg class="${cl}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab}">${c}</svg>`, ici = (k, x, y, s, plus = '') => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 40 40" ${plus}>${pics[k]}</svg>`;
+export const svgB = (w, h, c, lab, cl = '') => `<svg class="${cl}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab}">${c}</svg>`, ici = (k, x, y, s, plus = '') => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 40 40" ${plus}>${pics[k]}</svg>`;
 // Rend un morceau de dessin cliquable à la souris, au doigt et au clavier
-const touche = (g, nom, f) => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', nom); g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); f(); } }; };
+export const touche = (g, nom, f) => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', nom); g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); f(); } }; };
 // Suite de questions à choix
-function quiz({ body, say, win, setHelp }, X, n, faire, { apres = 0, plus = [], aide } = {}) {
+export function quiz({ body, say, win, setHelp }, X, n, faire, { apres = 0, plus = [], aide } = {}) {
   let i = 0, h; const v = el('div', 'vue'), o = el('div', 'opts'), d = el('div', 'dots'); body.append(v, o, d);
   const show = () => { d.innerHTML = dots(n, i); o.inert = false; const { html, list, bon, ouvre } = faire(i); v.innerHTML = html; h = choix(o, list, bon, async () => { if (o.inert) return; o.inert = true; ouvre?.(v); if (apres) { A.sfx.clue(); await wait(apres); } if (++i === n) return win(X.win); A.sfx.ok(); say(X.next[i - 1], 'good'); show(); }, () => say(X.no)); };
   setHelp(() => { if (o.inert) return; aide ? aide(v, i, h) : h(); say(X.help); }); show(); say(X.start, '', plus); return v;
 }
-const nb = (l, u = '') => l.map(n => ({ html: `<span class="chif">${n}</span>${u}`, label: String(n) }));
+export const nb = (l, u = '') => l.map(n => ({ html: `<span class="chif">${n}</span>${u}`, label: String(n) }));
 
 const run = {
   // ---------- La classe des géants ----------
