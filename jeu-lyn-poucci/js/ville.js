@@ -1,8 +1,8 @@
 // Quelle enquête jouer ? Le choix est gardé sur l'appareil ; le décor correspondant est construit au chargement.
-export const KEY = 'lyn-poucci-v1', CAS_LISTE = ['geants', 'musee', 'foret', 'aqua', 'espace', 'nuage', 'brioche', 'fantome', 'recre', 'livre', 'envers', 'paris'];
+export const KEY = 'lyn-poucci-v1', CAS_LISTE = ['paris', 'nuage', 'brioche', 'fantome', 'recre', 'livre', 'envers', 'geants', 'musee', 'foret', 'aqua', 'espace'];
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
 const h = (globalThis.location?.hash || '').slice(1);
-export const CAS = CAS_LISTE.includes(h) ? h : CAS_LISTE.includes(d.cas) ? d.cas : 'nuage';
+export const CAS = CAS_LISTE.includes(h) ? h : CAS_LISTE.includes(d.cas) ? d.cas : 'paris';
 export const NAN = CAS !== 'paris'; // moteur commun à Nanterre, à l'école et aux sorties
 export const ECOLES = ['recre', 'livre', 'envers'], ECOLE = ECOLES.includes(CAS);
 const LIEUX = { geants: 'Dans la classe', musee: 'Sortie au musée', foret: 'Classe verte', aqua: 'Sortie à l’aquarium', espace: 'Sortie dans l’espace' };
