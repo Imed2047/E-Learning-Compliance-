@@ -142,3 +142,20 @@ nav{position:absolute;top:14px;right:14px;display:flex;gap:8px}nav button{paddin
 @media(min-width:761px){.plan button{width:11.500%;max-width:none}.plan svg{width:100%}.plan b{font-size:15px}}
 
 .pin.large{white-space:normal;width:max-content;max-width:29%;line-height:1.1;padding:5px 8px;font-size:clamp(13px,1.8vmin + 6px,17px)}
+@media(max-height:520px){#mapW:has(.pin.large){width:min(100%,600px);height:calc(100dvh - 150px);min-height:215px}#mapW:has(.pin.large) #mapC{height:100%}}
+#end{place-content:safe center;overflow:auto}#endC{max-width:760px}
+@media(max-height:680px),(max-width:480px){#end{gap:10px;padding:10px 16px}#end .plaque{padding:6px 22px}#end h1{font-size:30px}#end h2{font-size:19px}#endC{gap:5px}#endC li{padding:3px 9px;font-size:14px}#end p{padding:7px 14px;font-size:16px;max-width:560px}#end button{padding-top:8px;padding-bottom:8px;min-height:44px}}
+
+@media(max-height:620px) and (min-width:700px){#pBody:has(.porte){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}#pBody:has(.porte) .clues{grid-template-columns:1fr;margin:0}.porte{margin:0;padding:10px}}
+@media(max-height:560px) and (min-width:700px){
+#pBody:has(>.vue):has(>.opts),#pBody:has(>.comptoir),#pBody:has(>.papyrus),#pBody:has(>.espace),#pBody:has(>.carteN){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:8px 16px;margin-top:8px}
+#pBody>.vue,#pBody>.vue~.opts,#pBody>.comptoir,#pBody>.papyrus,#pBody>.papyrus~.opts,#pBody>.carteN,#pBody>.indice:has(~.carteN){margin:0}#pBody:has(>.vue)>.dots,#pBody>.comptoir~.dots,#pBody>.papyrus~.dots,#pBody>.code2,#pBody>.espace{grid-column:1/-1;margin-block:0}
+#pBody>.etal{grid-area:1/1}#pBody>.comptoir{grid-area:2/1}#pBody>.sous{grid-area:1/2/3/3;margin:0}
+#pBody>.espace~.clues,#pBody>.espace~.opts{margin:0}#pBody>.espace~.clues{grid-template-columns:1fr}
+#pBody:has(>.carteN){grid-template-columns:minmax(0,1fr) auto}#pBody>.carteN{grid-area:1/2/3/3}
+#pBody:has(>.suspects){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:14px;align-items:start}#pBody:has(>.suspects) .clues{grid-template-columns:1fr;margin:0}#pBody>.suspects{margin:0}}
+@media(max-height:560px) and (min-width:700px){
+#pBody>.espace{grid-area:1/1;margin:0}#pBody>.espace~.plan{grid-area:1/2;gap:6px;display:grid;grid-template-columns:repeat(4,1fr)}#pBody>.espace~.plan button{width:auto;min-width:0}#pBody>.espace~.clues{grid-area:2/1/3/3;grid-template-columns:repeat(4,1fr);gap:5px}#pBody>.espace~.clues li{padding:4px 8px;font-size:15px;line-height:1.2}
+#pBody:has(.ravin){margin-top:4px}#pBody>.planches{margin:6px auto 0;gap:5px}#pBody>.planches~.dots,#pBody>.mousse~.dots{margin:4px 0 0}
+#pBody>.suspects~*{margin:0}#pBody:has(>.suspects) .clues{gap:4px}#pBody:has(>.suspects) .clues li{padding:4px 9px;font-size:16px;line-height:1.2}}
+@media(max-height:460px) and (min-width:700px){.porte{gap:6px;padding:6px 10px;border-width:5px}.roulette{padding:0 4px}.roulette button{min-height:38px;padding:6px 14px}.roulette b{line-height:36px;font-size:30px}}

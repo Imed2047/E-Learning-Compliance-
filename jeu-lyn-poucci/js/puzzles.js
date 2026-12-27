@@ -17,10 +17,13 @@ export function openPuzzle(id, api) {
     let last = []; const say = (t, k = '', more = []) => { msg.textContent = insec(t); msg.className = k; last = [['L', t], ...more.map(m => ['L', m])]; return api.speakAll(last); };
     { const b = $('#pRok'), t = api.rokya?.(id) && P1.rokya; b.hidden = !t; b.onclick = () => { A.sfx.clue(); msg.textContent = insec(t); msg.className = 'rok'; last = [['Y', t]]; api.speakAll(last); }; }
     $('#pHear').onclick = () => api.speakAll(last);
-    const end = v => { if (over) return; over = true; P.hidden = true; api.shut(); api.clean?.(); res(v); };
+    // Petit écran : l'énigme rétrécit juste assez pour que toutes les réponses soient visibles sans faire défiler
+    let z = 1, tient = null, prevu = 0; const mini = id === 'coupable' ? innerHeight > 620 ? 1 : .72 : .6, ajuste = () => { prevu = 0; if (over) return; while (z > mini && P.scrollHeight - P.clientHeight > 3) body.style.zoom = z = Math.max(mini, z - .04); }, remet = () => { z = 1; body.style.zoom = ''; ajuste(); };
+    const end = v => { if (over) return; over = true; tient?.disconnect(); body.style.zoom = ''; removeEventListener('resize', remet); P.hidden = true; api.shut(); api.clean?.(); res(v); };
     const win = async t => { if (over) return; msg.textContent = insec(t); msg.className = 'good'; A.sfx.win(); body.inert = true; confettis(); await Promise.all([wait(2600), Promise.race([wait(400).then(() => say(t, 'good')), wait(9000)])]); if (over) return; body.inert = false; end(true); };
     $('#pClose').onclick = () => end(false); $('#pHelp').onclick = () => { A.sfx.bark(); help(); }; body.inert = false;
     P1.run({ body, say, win, api, alive: () => !over, setHelp: f => help = f }); $('#pClose').focus({ preventScroll: true });
+    if (api.sortie) { ajuste(); tient = new MutationObserver(() => { prevu ||= requestAnimationFrame(ajuste); }); tient.observe(body, { childList: true, subtree: true }); document.fonts?.ready.then(ajuste); addEventListener('resize', remet); }
   });
 }
 
