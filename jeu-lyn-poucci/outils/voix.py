@@ -18,26 +18,45 @@ def h(s):
     x = 0x811c9dc5
     for c in map(ord, s): x = ((x ^ c) * 0x01000193) & 0xffffffff
     return format(x, 'x')
-T = O = None
+T = O = R = None
 def init():
-    global T, O
+    global T, O, R
     c = so.OfflineTtsConfig(); s = c.model.supertonic
     for k in ('duration_predictor', 'text_encoder', 'vector_estimator', 'vocoder'): setattr(s, k, f'{mod}/{k}.int8.onnx')
     s.tts_json, s.unicode_indexer, s.voice_style = f'{mod}/tts.json', f'{mod}/unicode_indexer.bin', f'{mod}/voice.bin'; c.model.num_threads = 1; T = so.OfflineTts(c)
     if w: O = so.OfflineRecognizer.from_whisper(encoder=f'{w[0]}/base-encoder.int8.onnx', decoder=f'{w[0]}/base-decoder.int8.onnx', tokens=f'{w[0]}/base-tokens.txt', language='fr', num_threads=1)
+    if w: R = so.OfflineRecognizer.from_whisper(encoder=f'{w[0]}/base-encoder.int8.onnx', decoder=f'{w[0]}/base-decoder.int8.onnx', tokens=f'{w[0]}/base-tokens.txt', language='ar', num_threads=1)
 net = lambda s: re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', s.lower().replace('œ', 'oe')).encode('ascii', 'ignore').decode()).strip()
 def ff(a, r, *o): return subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(r), '-ac', '1', '-i', '-', *o, '-'], input=a.tobytes(), capture_output=True, check=True).stdout
+def entend(r, a, sr):
+    z = r.create_stream(); b = np.frombuffer(ff(a, sr, '-ar', '16000', '-f', 'f32le'), np.float32); m = np.zeros(8000, np.float32); z.accept_waveform(16000, np.concatenate([m, b, m])); r.decode_stream(z); return z.result.text
+def rogne(a, sr):  # enlève les silences du bord, sans couper le souffle du « kh »
+    n = sr // 100; e = np.array([np.sqrt(np.mean(a[i:i + n] ** 2)) for i in range(0, len(a) - n, n)]); k = np.where(e > e.max() * .012)[0]; a = a[max(0, k[0] - 3) * n:(k[-1] + 4) * n].copy(); f = sr // 125; a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
+def dire(txt, gen):
+    """Texte français ; les mots entre accolades sont dits en arabe par la même voix, puis raccordés."""
+    if '{' not in txt: s = T.generate(txt, gen('fr')); return np.array(s.samples, np.float32), s.sample_rate, 1
+    P = [x for x in re.split(r'(\{[^}]*\})', txt) if x.strip()]; out = []; bon = 1; sr = 44100
+    for i, x in enumerate(P):
+        if x[0] == '{':
+            mot = x[1:-1]; fin = P[i + 1].strip()[:1] if i + 1 < len(P) else '.'; best = None
+            for k in range(6):
+                s = T.generate(mot + (fin if fin in '.!?' else ''), gen('ar', k)); a = rogne(np.array(s.samples, np.float32), s.sample_rate); t = re.sub(r'[^\u0621-\u064a]', '', entend(R, a, s.sample_rate)) if R else mot; q = difflib.SequenceMatcher(None, mot, t).ratio() - .6 * (t[:1] != mot[0])
+                if best is None or q > best[0]: best = (q, a, t)
+                if q > .85: break
+            bon = min(bon, best[0]); out.append(best[1] * (.09 / (np.sqrt(np.mean(best[1] ** 2)) + 1e-6))); sr = s.sample_rate
+        else:
+            m = re.match(r'^\s*([.,!?:;]*)\s*(.*)$', x, re.S); out.append(np.zeros(int(sr * (.28 if set(m[1]) & set('.!?') else .13 if m[1] else .015)), np.float32))
+            if m[2].strip(): s = T.generate(m[2].strip(), gen('fr')); a = rogne(np.array(s.samples, np.float32), s.sample_rate); out += [a * (.09 / (np.sqrt(np.mean(a ** 2)) + 1e-6)), np.zeros(int(sr * .015), np.float32)]
+    return np.concatenate(out), sr, bon
 def one(p):
     who, key, txt = p; v, pit, vit = WHO[who]; f = f'{cache}/{h(who + "|" + key + "|" + txt + repr(WHO[who]))}.json'
     if os.path.exists(f): return json.load(open(f))
     best = None
     for essai in range(3):
-        g = so.GenerationConfig(); g.sid = v; g.speed = vit / pit * (1 - .04 * essai); g.num_steps = 14 + essai; g.extra = {'lang': 'fr'}
-        s = T.generate(txt, g); a = np.array(s.samples, np.float32); q = 1.
-        if O:
-            z = O.create_stream(); b = np.frombuffer(ff(a, s.sample_rate, '-ar', '16000', '-f', 'f32le'), np.float32); m = np.zeros(8000, np.float32); z.accept_waveform(16000, np.concatenate([m, b, m])); O.decode_stream(z)
-            q = max(difflib.SequenceMatcher(None, net(x), net(z.result.text)).ratio() for x in (txt, key))
-        if not best or q > best[0]: best = (q, a, s.sample_rate, z.result.text if O else '')
+        def gen(lang, k=0): g = so.GenerationConfig(); g.sid = v; g.speed = vit / pit * (1 - .04 * (essai + k * .7)); g.num_steps = 14 + essai + k; g.extra = {'lang': lang}; return g
+        a, sr, bon = dire(txt, gen); q = 1.; t = ''
+        if O: t = entend(O, a, sr); q = max(difflib.SequenceMatcher(None, net(x), net(t)).ratio() for x in (txt, key)) if len(txt) > 8 or '{' not in txt else bon; q = min(q, bon + .1); t += f' [arabe {bon:.2f}]' if '{' in txt else ''
+        if not best or q > best[0]: best = (q, a, sr, t)
         if q > .8: break
     q, a, r, dit = best
     mp3 = ff(a, r, '-af', f'asetrate={int(r * pit)},aresample=44100,highpass=f=70,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.06,loudnorm=I=-16:TP=-1.5,aresample=32000', '-ac', '1', '-b:a', '56k', '-map_metadata', '-1', '-f', 'mp3')
