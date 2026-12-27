@@ -19,8 +19,8 @@ export function buildEcole(scene) {
   return W;
 }
 // Un crayon géant : corps à six pans, bois taillé, mine, bague et gomme
-function crayon(K, k, x, z, h = 8, r = .55, y = 0) { K.cyl('rose', r * .96, r * .96, r * .9, x, y + r * .45, z, 12); K.cyl('metal', r * 1.04, r * 1.04, r * .7, x, y + r * 1.2, z, 12); K.cyl(k, r, r, h, x, y + r * 1.5 + h / 2, z, 6); K.cyl('boisc', r * .3, r, r * 2, x, y + r * 2.5 + h, z, 6); K.add(k, new THREE.ConeGeometry(r * .32, r * .8, 6), x, y + r * 3.85 + h, z); }
-const surMur = (K, k, w, h, x, y, z, ry, u = 1) => { const g = new THREE.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setX(i, a.getX(i) * u); K.add(k, g, x, y, z, 0, ry); };
+export function crayon(K, k, x, z, h = 8, r = .55, y = 0) { K.cyl('rose', r * .96, r * .96, r * .9, x, y + r * .45, z, 12); K.cyl('metal', r * 1.04, r * 1.04, r * .7, x, y + r * 1.2, z, 12); K.cyl(k, r, r, h, x, y + r * 1.5 + h / 2, z, 6); K.cyl('boisc', r * .3, r, r * 2, x, y + r * 2.5 + h, z, 6); K.add(k, new THREE.ConeGeometry(r * .32, r * .8, 6), x, y + r * 3.85 + h, z); }
+export const surMur = (K, k, w, h, x, y, z, ry, u = 1) => { const g = new THREE.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setX(i, a.getX(i) * u); K.add(k, g, x, y, z, 0, ry); };
 
 function paint() {
   const Z = 2048, k = Z / 400; return cv(Z, Z, g => {

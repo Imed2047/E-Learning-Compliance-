@@ -26,9 +26,9 @@ Object.assign(pics, {
   madeleine: '<path d="M20 6Q34 10 31 26Q28 35 20 36Q12 35 9 26Q6 10 20 6Z" fill="#e8a94a" stroke="#a8691e" stroke-width="1.500"/><path d="M20 8V34M15 9Q12 20 16 33M25 9Q28 20 24 33" stroke="#a8691e" fill="none" stroke-width="1.500"/>',
   etoile: '<path d="M20 3L25 15L38 16L28 24L31 37L20 30L9 37L12 24L2 16L15 15Z" fill="#ffd34d" stroke="#b98a10" stroke-width="1.500"/>',
 });
-const cls = (b, c, ms = 500) => { b.classList.add(c); setTimeout(() => b.classList.remove(c), ms); };
+export const cls = (b, c, ms = 500) => { b.classList.add(c); setTimeout(() => b.classList.remove(c), ms); };
 // Touche des étiquettes dans le bon ordre (mots, syllabes, images)
-function ordre(zone, list, { no, fini, montre, melange }) {
+export function ordre(zone, list, { no, fini, montre, melange }) {
   let n = 0, fige = false; const B = list.map((h, i) => btn(h, () => { if (fige || b(i).disabled) return; const ok = i === n || list[i] === list[n]; if (!ok) { A.sfx.no(); cls(b(i), 'non'); return no(); } b(i).disabled = true; A.sfx.note(n % 4); montre(list[i], n); if (++n === list.length) { fige = true; fini(); } })), b = i => B[i];
   let m = mix(B.keys()); while (list.length > 2 && m.every((v, i) => v === i)) m = mix(m); zone.replaceChildren(...m.map(b)); return () => { if (!fige) cls(b(n), 'hint', 1800); };
 }

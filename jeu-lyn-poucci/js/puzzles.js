@@ -3,6 +3,7 @@ import * as A from './audio.js';
 import { cv, rng } from './kit.js';
 import { PUZN, coupable } from './nanterre-puzzles.js';
 import { PUZE, coupableE } from './ecole-puzzles.js';
+import { PUZS, coupableS } from './sorties-puzzles.js';
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const btn = (h, f, c = '') => { const b = el('button', c, h); b.type = 'button'; b.onclick = f; return b; };
 const mix = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -11,16 +12,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 export const insec = t => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); // pas de « ! » seul en début de ligne
 export function openPuzzle(id, api) {
   return new Promise(res => {
-    const P = $('#puzzle'), body = $('#pBody'), msg = $('#pMsg'), P1 = !api.cas ? PUZ[id] : id !== 'coupable' ? PUZE[id] || PUZN[id] : (api.ecole ? coupableE : coupable)(api.cas); let help = () => { }, over = false;
+    const P = $('#puzzle'), body = $('#pBody'), msg = $('#pMsg'), P1 = !api.cas ? PUZ[id] : id !== 'coupable' ? PUZS[id] || PUZE[id] || PUZN[id] : (api.sortie ? coupableS : api.ecole ? coupableE : coupable)(api.cas); let help = () => { }, over = false;
     $('#pTitle').textContent = P1.title; body.replaceChildren(); P.className = 'sheet ' + (P1.side ? 'side' : ''); P.hidden = false;
     let last = []; const say = (t, k = '', more = []) => { msg.textContent = insec(t); msg.className = k; last = [['L', t], ...more.map(m => ['L', m])]; return api.speakAll(last); };
     { const b = $('#pRok'), t = api.rokya?.(id) && P1.rokya; b.hidden = !t; b.onclick = () => { A.sfx.clue(); msg.textContent = insec(t); msg.className = 'rok'; last = [['Y', t]]; api.speakAll(last); }; }
     $('#pHear').onclick = () => api.speakAll(last);
     const end = v => { if (over) return; over = true; P.hidden = true; api.shut(); api.clean?.(); res(v); };
-    const win = async t => { if (over) return; msg.textContent = insec(t); msg.className = 'good'; A.sfx.win(); body.inert = true; await Promise.all([wait(2600), Promise.race([wait(400).then(() => say(t, 'good')), wait(9000)])]); if (over) return; body.inert = false; end(true); };
+    const win = async t => { if (over) return; msg.textContent = insec(t); msg.className = 'good'; A.sfx.win(); body.inert = true; confettis(); await Promise.all([wait(2600), Promise.race([wait(400).then(() => say(t, 'good')), wait(9000)])]); if (over) return; body.inert = false; end(true); };
     $('#pClose').onclick = () => end(false); $('#pHelp').onclick = () => { A.sfx.bark(); help(); }; body.inert = false;
     P1.run({ body, say, win, api, alive: () => !over, setHelp: f => help = f }); $('#pClose').focus({ preventScroll: true });
   });
+}
+
+// Pluie de confettis et d'étoiles quand une énigme est réussie
+function confettis() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; document.querySelector('#fete')?.remove(); const c = document.createElement('canvas'), w = c.width = innerWidth, h = c.height = innerHeight, g = c.getContext('2d'), col = ['#d9473c', '#f2b632', '#2f9e6e', '#4f97d4', '#a968d6', '#ec7f9a']; c.id = 'fete'; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
+  const p = Array.from({ length: Math.min(170, w / 6) }, (_, i) => { const s = i % 2 ? 1 : -1; return { x: s > 0 ? -10 : w + 10, y: h * .72, vx: s * (.25 + Math.random() * .95) * w * .62, vy: -(.6 + Math.random() * .75) * h * 1.15, a: Math.random() * 6, va: (Math.random() - .5) * 14, r: 6 + Math.random() * 8, c: col[i % 6], e: i % 4 === 0 }; }); let t0 = performance.now(), last = t0;
+  const f = n => { const dt = Math.min(.05, (n - last) / 1000), t = (n - t0) / 1000; last = n; g.clearRect(0, 0, w, h); g.globalAlpha = Math.min(1, Math.max(0, (3.1 - t) * 1.6)); for (const q of p) { q.vx *= Math.exp(-1.1 * dt); q.vy = q.vy * Math.exp(-.9 * dt) + h * 1.25 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.fillStyle = q.c; if (q.e) { g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, r = k % 2 ? q.r * .5 : q.r * 1.15; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); } else { g.scale(1, Math.cos(q.a * 2.3)); g.fillRect(-q.r / 2, -q.r / 3, q.r, q.r * .66); } g.restore(); } t < 3.1 ? requestAnimationFrame(f) : c.remove(); }; requestAnimationFrame(f);
 }
 
 // Petits pictogrammes dessinés

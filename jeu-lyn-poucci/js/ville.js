@@ -1,8 +1,10 @@
 // Quelle enquête jouer ? Le choix est gardé sur l'appareil ; le décor correspondant est construit au chargement.
-export const KEY = 'lyn-poucci-v1', CAS_LISTE = ['nuage', 'brioche', 'fantome', 'recre', 'livre', 'envers', 'paris'];
+export const KEY = 'lyn-poucci-v1', CAS_LISTE = ['nuage', 'brioche', 'fantome', 'recre', 'livre', 'envers', 'geants', 'musee', 'foret', 'aqua', 'espace', 'paris'];
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
 const h = (globalThis.location?.hash || '').slice(1);
 export const CAS = CAS_LISTE.includes(h) ? h : CAS_LISTE.includes(d.cas) ? d.cas : 'nuage';
-export const NAN = CAS !== 'paris'; // moteur commun à Nanterre et à l'école
+export const NAN = CAS !== 'paris'; // moteur commun à Nanterre, à l'école et aux sorties
 export const ECOLES = ['recre', 'livre', 'envers'], ECOLE = ECOLES.includes(CAS);
-export const lieuDe = id => id === 'paris' ? 'Paris' : ECOLES.includes(id) ? 'École Lucie Aubrac' : 'Nanterre';
+const LIEUX = { geants: 'Dans la classe', musee: 'Sortie au musée', foret: 'Classe verte', aqua: 'Sortie à l’aquarium', espace: 'Sortie dans l’espace' };
+export const SORTIES = Object.keys(LIEUX), SORTIE = SORTIES.includes(CAS);
+export const lieuDe = id => id === 'paris' ? 'Paris' : ECOLES.includes(id) ? 'École Lucie Aubrac' : LIEUX[id] || 'Nanterre';
