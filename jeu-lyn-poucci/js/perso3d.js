@@ -1,5 +1,6 @@
 // Nouveaux Lyn et Poucci : sculptures (perso/*.json, faites par outils/perso) avec squelette, visages peints et animations.
 import * as THREE from 'three';
+import { demarche } from './demarche.js';
 import { cv, tex, rng, lerp, clamp } from './kit.js';
 const S = Math.sin, C = Math.cos, PI = Math.PI;
 const octets = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
@@ -10,7 +11,7 @@ export function decoder(p) { // une pièce : positions sur 16 bits, normales sur
 }
 export async function charger() {
   const lit = async n => { const r = await fetch(`perso/${n}.json`); if (!r.ok) throw Error(n + ' ' + r.status); const D = await r.json(); D.pieces.forEach(decoder); return D; };
-  const [l, p] = await Promise.all([lit('lyn'), lit('poucci')]); return { lyn: o => lyn(l, o), poucci: () => poucci(p) };
+  const [l, p, md] = await Promise.all([lit('lyn'), lit('poucci'), fetch('perso/p/mainLd.json').then(r => r.json()).then(decoder)]); l.md = md; return { lyn: o => lyn(l, o), poucci: () => poucci(p) };
 }
 export function monter(D, mats) { // un squelette, une peau par matière
   const g = new THREE.Group(), os = {}, L = []; for (const [n, pa, [x, y, z]] of D.os) { const b = new THREE.Bone(), P = pa < 0 ? [0, 0, 0] : D.os[pa][2]; b.name = n; b.position.set(x - P[0], y - P[1], z - P[2]); b.userData.r = b.position.clone(); (pa < 0 ? g : L[pa]).add(b); L.push(b); os[n] = b; }
@@ -64,18 +65,11 @@ function lyn(D, o = {}) {
   const main = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...pl }), rel = tex(cv(128, 128, g => { g.fillStyle = '#888'; g.fillRect(0, 0, 128, 128); const r = rng(3); for (let i = 0; i < 420; i++) { const v = 60 + r() * 150 | 0; g.fillStyle = `rgba(${v},${v},${v},.35)`; g.fillRect(r() * 128, 0, 1 + r() * 2, 128); } }), false), hair = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, bumpMap: rel, bumpScale: 1.4, ...eclat('#c98a5a', .4, .4) });
   luit(main, '.30, .22, .17'); luit(hair, '.65, .52, .42');
   let kH = [1, 1, 1], kP = [1, 1, 1]; const mats = { visage: k => { face.color.setRGB(...k); return face; }, main: k => { kP = k; return main; }, cheveux: k => { kH = k; return hair; }, tissu: k => M(k.map(v => v * 1.15), { roughness: .66, ...eclat('#a8a4a8', .5, .45) }), divers: k => M(k, { roughness: .6 }), laiton: k => M([.70, .40, .11], { metalness: 1, roughness: .28 }), verre: () => new THREE.MeshPhysicalMaterial({ color: 0xcfeaf5, transparent: true, opacity: .26, roughness: .02, envMapIntensity: 2, depthWrite: false }) };
+  { const G = D.os.findIndex(x => x[0] === 'avantL'), pieces = D.pieces.map(p => { if (p.mat !== 'main') return p; const geo = p.geo.clone(), I = geo.index.array, j = geo.attributes.skinIndex; geo.setIndex([...I].filter((_, i) => j.getX(I[i - i % 3]) !== G)); return { ...p, geo }; }); D = { os: D.os, pieces: [...pieces, D.md] }; } // la main gauche détendue remplace le poing
   const [g, B] = monter(D, mats), J = g.userData; J.head = B.tete; J.body = B.corps; J.talk = 0;
   const skin = c => { const a = accorde(c, REF.skin, PEAU); peindre('#' + a.getHexString()); main.color.setRGB(a.r * kP[0], a.g * kP[1], a.b * kP[2]); }, cheveu = c => { const a = accorde(c, REF.hair, BRUN); hair.color.setRGB(a.r * kH[0], a.g * kH[1], a.b * kH[2]); }; skin(o.skin ?? REF.skin); cheveu(o.hair ?? REF.hair); J.mats = { skin: { color: { set: skin } }, hair: { color: { set: cheveu } } };
   J.face = Jf; J.neuf = 1;
-  let idle = 0, tk = 0, bm = 0, bt = 0; J.anim = (t, sp, joy = 0) => {
-    const w = Math.min(sp / 4.6, 1.25), p = J.ph = (J.ph || 0) + sp * .0475; idle = w > .05 || joy ? 0 : idle + .016; const lo = !J.talk && idle > 3 && (t % 9) < 3.4 ? 1 : 0; J.lo = lerp(J.lo || 0, lo, .08); tk = lerp(tk, J.talk > .05 ? 1 : 0, .1); const q = p * 1.9, saut = joy ? Math.abs(S(t * 6)) : 0;
-    [['L', 0], ['R', PI]].forEach(([k, d]) => { const h = B['hanche' + k], n = B['genou' + k], f = B['pied' + k], j = joy ? Math.max(0, S(t * 6 + d)) : 0; h.rotation.x = -S(q + d) * .62 * w - j * .5; n.rotation.x = Math.max(0, C(q + d)) * .95 * w + j * .85; f.rotation.x = -(h.rotation.x + n.rotation.x) * .45; });
-    [['L', 0, 1], ['R', PI, -1]].forEach(([k, d, s]) => { const a = B['bras' + k], f = B['avant' + k], L = s < 0; /* main droite : la loupe */ a.rotation.x = joy ? -2.5 + S(t * 9 + d) * .3 : S(q + d) * .5 * w - (L ? .22 + J.lo * .98 : 0) + S(t * 1.7 + d) * .02 - tk * (L ? .08 : .38 + S(t * 3.1) * .16); f.rotation.x = joy ? -.25 : -.10 - w * .7 - (L ? .75 - J.lo * .30 : 0) - tk * (L ? 0 : .75 + S(t * 4.3) * .25); a.rotation.z = joy ? s * .10 : s * -.05 + (L ? J.lo * .42 : 0); f.rotation.z = joy ? 0 : L ? J.lo * .22 : tk * -.18; });
-    B.corps.position.y = Math.abs(S(q)) * .04 * w + saut * .13; B.corps.rotation.z = S(q) * .025 * w; const T = B.tor; T.rotation.x = w * .08 + J.lo * .08; T.rotation.y = S(q) * .09 * w; T.scale.y = 1 + S(t * 2.1) * .006;
-    const H = B.tete; H.rotation.y = lerp(H.rotation.y, (1 - w) * S(t * .5) * .22 * (1 - J.lo) - J.lo * .16, .1); H.rotation.x = J.lo * .10 + tk * S(t * 5) * .03; H.rotation.z = joy ? S(t * 6) * .11 : tk * S(t * 2.3) * .05 + S(t * .37) * .025;
-    [['L', 0], ['R', 1]].forEach(([k, i]) => { const v = w * .16 + (joy ? .18 + S(t * 12 + i) * .16 : 0); B['tresse' + k].rotation.x = -Math.max(0, v + S(q * 2 + i) * .10 * w + S(t * 1.6 + i) * .01); B['bout' + k].rotation.x = -Math.max(0, v * .9 + S(q * 2 + i - .8) * .14 * w + S(t * 1.6 + i - .8) * .02); B['tresse' + k].rotation.z = S(q + i * .3) * .05 * w; });
-    const cl = (t % 3.9) < .15, v = J.talk; if (t - bt > .07 || t < bt) { bt = t; bm = v < .08 ? 0 : v < .3 ? 1 : v < .55 ? (S(t * 23) > 0 ? 3 : 1) : 2; } J.face(joy ? 2 : cl ? 1 : J.lo > .5 ? 3 : 0, joy ? 2 : bm);
-  }; J.anim(0, 0); return g;
+  demarche(g, B, { loupe: 1, seed: .3, face: Jf }); J.anim(0, 0); return g;
 }
 
 function poucci(D) {

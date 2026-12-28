@@ -1,4 +1,4 @@
-# Pièces de l'essai : main détendue et pull d'Aïcha.  python essai.py
+# Main détendue (mainLd, mainRd) et pull en maille (pull) → ../../perso/p.   python pull.py
 import gens, lyn; from gens import *
 def f_mainD(p,s):
     c,u,w,n=lyn.repere(s); q=np.stack([(p-c)@u,(p-c)@w,(p-c)@n],-1)/1.13; d=cap(q,(-.12,0,0),(.12,0,0),.145,.165); d=smin(d,box(q,(.30,.0,.0),(.19,.23,.115),.11),.10)
@@ -21,7 +21,7 @@ def pull(): # un pull en maille : côtes en bas, aux poignets
     g=.012*fbm(P*[1,.7,1],3)+tr*(1-bas)*(.016*S(y*6.5+1.6*S(az*2))*ss(5.6,4.4,y)+.030*np.exp(-((y-4.05)/.10)**2))+bas*(.013*S(az*52)-.02)
     for s in(1,-1):
         a,b,c=bras(s); u=(c-b)/np.linalg.norm(c-b); t=(P-b)@u; cote=x*s>.9; g=g+cote*(.022*S(t*15+1.6*S(az*2)+z*5)*np.exp(-(t/.42)**2)+.010*S(t*12+z*6)*np.exp(-((t-.70)/.28)**2)); e1=np.cross(u,[0,.3,1.]); e1/=np.linalg.norm(e1); e2=np.cross(u,e1); an=np.arctan2((P-c)@e1,(P-c)@e2); g=g+cote*(np.abs((P-c)@u+.10)<.10)*.010*S(an*22)
-    P=P+N*g[:,None]; N=nor(P,T); a=ao2(P+N*.02,N); c=np.ones((len(P),3)); c=c*A([.50,.045,.085]); o=alleger(dict(P=P,N=N,T=T,c=c*a[:,None],uv=None,mat='maille'),12500)
+    P=P+N*g[:,None]; N=nor(P,T); a=ao2(P+N*.02,N); c=np.ones((len(P),3)); o=alleger(dict(P=P,N=N,T=T,c=c*a[:,None],uv=None,mat='maille'),12500)
     P=o['P']; x=P[:,0]; W=np.zeros((len(P),len(OS))); put=lambda b,w:W.__setitem__((slice(None),ib[b]),W[:,ib[b]]+w)
     for s,b in((1,'L'),(-1,'R')):
         a,m,c=bras(s); e1=(m-a)/np.linalg.norm(m-a); t=np.where(((P-m)@(c-m))>0,1+((P-m)@(c-m))/((c-m)@(c-m)),((P-a)@(m-a))/((m-a)@(m-a))); ds=np.minimum(cap(P,a,m,.37),cap(P,m,c,.32)); near=ss(.18,.02,ds)*ss(.66,1.0,np.abs(x))*(x*s>0)*ss(4.0,4.3,P[:,1]); e=ss(.66,1.34,t); q=ss(-.30,.42,t); put('avant'+b,near*e); put('bras'+b,near*(1-e)*q); W[:,ib['tor']]+=near*(1-e)*(1-q)
