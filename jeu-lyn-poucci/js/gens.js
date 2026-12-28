@@ -22,7 +22,7 @@ export const QUI = {
   t: { p: ['long', 'calotte', 'pull', 'col', 'jambes', 'bas'], skin: 0xc99468, hair: 0x2a1a12, haut: 0x2f6f8a, bas: 0x2c2f3a, pied: 0x8a5a3a },
   // Rouen : Sara, Riyad et Samy, puis les gens de la ville
   b: { souple: 1, enfant: 1, p: ['long', 'calotte', 'pull', 'col', 'jambes', 'bas'], skin: 0xf4cdac, hair: 0xe8bf62, haut: 0x2f8f9a, bas: 0x2c4a7a, pied: 0xd2323a, iris: '#3f7a9a' },
-  i: { souple: 1, enfant: 1, p: ['court', 'calotte', 'pull', 'col', 'jambes', 'bas'], skin: 0xe2ac80, hair: 0x33231a, haut: 0xe8852c, bas: 0x35507a, pied: 0xf0ece4, iris: '#5a3a1c' },
+  i: { homme: 1, p: ['court', 'calotte', 'pull', 'col', 'jambes', 'bas'], skin: 0xe2ac80, hair: 0x4a3020, haut: 0xe8852c, bas: 0x35507a, pied: 0xf0ece4, iris: '#5a3a1c' },
   j: { homme: 1, p: ['court', 'calotte', 'pull', 'col', 'jambes', 'bas'], skin: 0xdca67a, hair: 0x2a1c14, haut: 0x3a4a6a, bas: 0x2a2d36, pied: 0xf0ece4, iris: '#5a3a1c' },
   d: { homme: 1, p: ['court', 'calotte', 'casquette', 'barbe', 'lunettes', ...H, 'echarpe'], skin: 0xf0c4a0, hair: 0xc8c4bc, haut: 0x5a4632, bas: 0x3a3c46, pied: 0x3a2a20, coiffe: 0x6b5a44, echarpe: 0xc89a2c },
   q: { p: ['boucles', 'lunettes', 'pull', 'col', 'jambes', 'bas', 'echarpe'], skin: 0xf2c7a5, hair: 0xb0522a, haut: 0x7a5aa8, bas: 0x3a4a6a, pied: 0x8a4a2a, echarpe: 0xf2b632, iris: '#3c6a5a' },

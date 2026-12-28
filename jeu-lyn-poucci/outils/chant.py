@@ -17,7 +17,7 @@ def tts(mod):
     for k in ('duration_predictor', 'text_encoder', 'vector_estimator', 'vocoder'): setattr(s, k, f'{mod}/{k}.int8.onnx')
     s.tts_json, s.unicode_indexer, s.voice_style = f'{mod}/tts.json', f'{mod}/unicode_indexer.bin', f'{mod}/voice.bin'; c.model.num_threads = 1; T = so.OfflineTts(c)
 def dit(txt, sid, essai=0):
-    ar = 'Khenchela' in txt; txt = 'خَنْشَلَة!' if ar else txt.replace('Lyn', 'Line').replace('Poucci', 'Poutchi').replace('Yennayer', 'Yennayère')
+    ar = 'Khenchela' in txt; txt = 'خَنْشَلَة!' if ar else txt.replace('Rouen', 'Rouant').replace('Lyn', 'Line').replace('Poucci', 'Poutchi').replace('Yennayer', 'Yennayère')
     g = so.GenerationConfig(); g.sid = sid; g.speed = [.84, .79, .74, .9, .69, .97, .82, .87][essai]; g.num_steps = 16 + essai; g.extra = {'lang': 'ar' if ar else 'fr'}; s = T.generate(txt, g); return np.array(s.samples, np.float64)
 def noyaux(sp, f0, n):  # n noyaux de syllabes : voyelles les plus sonores, régulièrement réparties
     fr = np.arange(sp.shape[1]) * SR / 2 / (sp.shape[1] - 1); e = np.log(sp[:, (fr > 250) & (fr < 3200)].sum(1) + 1e-12); k = np.hanning(11); k /= k.sum(); e = np.convolve(np.pad(e, 5, 'edge'), k, 'valid')
@@ -67,7 +67,7 @@ def entend(y, l):
     b = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', '16000', '-f', 'f32le', '-'], input=y.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
     s = O[l].create_stream(); s.accept_waveform(16000, np.concatenate([np.zeros(6000, np.float32), np.frombuffer(b, np.float32), np.zeros(8000, np.float32)])); O[l].decode_stream(s); return s.result.text
 def vers(p):
-    txt, nts, qui, cache = p; f = f'{cache}/{hashlib.md5(repr((txt, nts, qui, QUI[qui], TON, BPM)).encode()).hexdigest()}.npz'
+    txt, nts, qui, cache = p; f = f'{cache}/{hashlib.md5((repr((txt, nts, qui, QUI[qui], TON, BPM)) + ('Rouant' if 'Rou·en' in txt else '')).encode()).hexdigest()}.npz'
     if os.path.exists(f): d = np.load(f); return d['y'], float(d['q']), str(d['t'])
     best = None; clair = txt.replace('·', ''); ar = 'Khenchela' in clair
     for e in range(8):
