@@ -9,6 +9,7 @@ import { instanced, treeGeo, groundBase } from './world.js';
 import { ecrit, panneau } from './nanterre.js';
 import { crayon, surMur } from './ecole.js';
 import { AURES } from './khenchela.js';
+import { ROUEN } from './rouen.js';
 const { addBox, addCirc, HILL } = T, PI = Math.PI, S = Math.sin, C = Math.cos, VIF = ['#d9473c', '#f2b632', '#2f9e6e', '#2f74c4', '#8a5ad0', '#ec7f9a'], calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const boule = (K, k, r, x, y, z, sx = 1, sy = sx, sz = sx, n = 20) => K.add(k, new THREE.SphereGeometry(r, n, n * .6 | 0), x, y, z, 0, 0, 0, sx, sy, sz), tore = (K, k, R, r, x, y, z, rx = PI / 2, ry = 0, rz = 0) => K.add(k, new THREE.TorusGeometry(R, r, 10, 36), x, y, z, rx, ry, rz), disque = (K, k, r, x, y, z, n = 40) => { const g = new THREE.CircleGeometry(r, n); g.rotateX(-PI / 2); K.add(k, g, x, y, z); }, tube = (K, k, pts, r, n = 24) => K.add(k, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p))), n, r, 8)), nu = o => (o.traverse?.(m => m.castShadow = false), o);
 
@@ -16,7 +17,7 @@ export function buildSortie(scene) {
   const M = makeMaterials(), D = new THREE.Group(), W = { M, D, tick: [], lamps: [], trees: [], stage: { x: 0, y: 1, z: 14 }, pane: mat(0), glow: { intensity: 0 }, halo: {}, sparkle: { k: { value: 0 } }, water: { geo: new THREE.PlaneGeometry(.01, .01), normals: new THREE.Texture() } }; scene.add(D);
   VIF.forEach((c, i) => { M['v' + i] = mat(c, { roughness: .42 }); M['f' + i] = mat(c, { side: 2, roughness: .7 }); }); Object.assign(M, { blanc: mat(0xfbf7ee, { roughness: .6 }), boisc: mat(0xe2b77c, { roughness: .6 }), mine: mat(0x2a2a30), metal: mat(0xc3cad0, { metalness: .8, roughness: .3 }), noir: mat(0x22262c), rose: mat(0xf29ab0), page: mat(0xfff6e0, { roughness: .9 }), ciel: mat(0xa8d6f0), jaune: mat(0xffd34d), os: mat(0xf1e7d0, { roughness: .7 }) });
   const f = []; W.magie = (k, faits = []) => f.forEach(q => q(k, new Set(k >= 1 ? ['*'] : faits))); const fait = (id, g) => f.push((k, s) => g(s.has('*') || s.has(id), k));
-  ({ geants, musee, foret, aqua, espace, ...AURES })[CAS](scene, D, M, W, fait); f.forEach(q => q(0, new Set())); return W;
+  ({ geants, musee, foret, aqua, espace, ...AURES, ...ROUEN })[CAS](scene, D, M, W, fait); f.forEach(q => q(0, new Set())); return W;
 }
 // Sol : une grande peinture vue du dessus, en mètres
 export function sol(D, M, W, fond, f) {

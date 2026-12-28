@@ -12,6 +12,8 @@ WHO = {'L': (0, 1.13, .97), 'P': (5, 1.1, .97), 'A': (9, 1.0, 1.0), 'M': (3, 1.1
        'Y': (1, 1.16, 1.0), 'E': (3, .98, .97), 'I': (8, 1.0, .98), 'U': (3, 1.15, .98), 'J': (2, .94, .8), 'D': (8, 1.13, .97), 'X': (9, 1.13, 1.0),
        # missions « sorties » : fourmi, gardien, bébé dinosaure, garde forestière, champignon, plongeuse, pieuvre, astronaute, extraterrestre
        'f': (3, 1.16, 1.05), 'g': (6, .95, .95), 'r': (7, 1.16, .97), 'v': (2, 1.0, .98), 'c': (5, 1.15, .95), 'm': (3, 1.03, 1.0), 'o': (2, 1.08, .97), 's': (1, .98, 1.0), 'z': (9, 1.17, 1.02),
+       # Rouen : Sara, Riyad, Samy, gardien, peintre, capitaine, forain, guide, vache, goéland, petit dragon
+       'b': (4, 1.13, 1.03), 'i': (3, 1.18, 1.02), 'j': (6, 1.02, 1.0), 'd': (8, .95, .95), 'q': (1, 1.0, 1.0), 'u': (3, .96, .98), 'ü': (9, .96, 1.0), 'ä': (4, .98, .96), 'w': (2, .92, .88), 'ö': (6, 1.14, 1.05), 'x': (5, 1.18, .98),
        # Khenchela : gardien des bains, fennec, tisserande, cigogne, berger, porc-épic, archéologue, lionceau
        'a': (8, .97, .94), 'e': (5, 1.16, 1.03), 't': (2, .95, .9), 'k': (3, 1.08, 1.02), 'h': (6, 1.0, 1.0), 'p': (7, 1.12, .98), 'n': (4, 1.04, 1.0), 'l': (9, 1.15, .95), 'y': (2, 1.15, 1.0)}
 def h(s):

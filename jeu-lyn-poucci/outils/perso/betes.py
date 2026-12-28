@@ -213,6 +213,7 @@ def lionceau():
     b.peau(c).yeux(O,24,6,.40,.45).bouche(O+[0,-.82,.5],0,.40); OR=L('#f2b233'); return b.e([('corps',.6),('tete',.4)],lambda p:tore(p,(0,3.55,1.1),1.12,.14,rot((1,0,0),24)),OR,'metal',900,.05).e([('corps',.8),('tete',.2)],lambda p:np.maximum(np.hypot(p[...,0],p[...,1]-2.75)-.40-.07*S(np.arctan2(p[...,0],p[...,1]-2.75)*10),np.abs(p[...,2]-2.2)-.09),OR,'metal',600,.035)
 TOUT={}
 exec(open(f'{ICI}/betes2.py').read()) if os.path.exists(f'{ICI}/betes2.py') else None
+exec(open(f'{ICI}/betes3.py').read())
 TOUT.update({f.__name__:f for f in(fennec,renard,chat,caycha,lapin,castor,herisson,porcepic,brebis,belier,lionceau)})
 def faire(n): return TOUT[n]().ecrit()
 if __name__=='__main__':

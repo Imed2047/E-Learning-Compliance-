@@ -1,3 +1,4 @@
 # privé : nom de famille de Lyn
 js/famille.js
 voix/famille*.json
+__pycache__/

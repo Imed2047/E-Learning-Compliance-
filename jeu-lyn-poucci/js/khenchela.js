@@ -193,3 +193,4 @@ function kahina(scene, D, M, W, fait) {
   W.title = titre(-6, 0, 6); W.monde = { p: V(-14, 2.2, -6), l: V(6, 7.5, -50) };
 }
 export const AURES = { hammam, tapis: tapisM, yennayer, kahina };
+export { LIBRES, passage, pris, pierres, enduit, bloc, fut, arche, monts, eauM, etiquette, semer, herbe, cailloux, tables, lampions, LAMP }; // réutilisés à Rouen
