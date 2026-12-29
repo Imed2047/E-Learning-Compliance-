@@ -19,13 +19,15 @@ const CH = { C: [48, 60, 64, 67], G: [43, 59, 62, 67], F: [41, 60, 65, 69], A: [
 const V1 = [['C', [67, 67, 69, 67, 64]], ['F', [65, 65, 67, 65, 60]], ['G', [62, 64, 65, 67, 62]], ['C', [64, 65, 64, 62, 60]], ['C', [67, 67, 69, 67, 72]], ['F', [72, 71, 69, 67, 69]], ['G', [67, 65, 64, 62, 65]], ['C', [64, 62, 60, 62, 60]]];
 const RF = [['F', [72, 69, 72, 69, 65]], ['C', [67, 64, 67, 72, 67]], ['G', [71, 71, 69, 67, 74]], ['C', [72, 71, 69, 71, 72]], ['F', [72, 69, 72, 69, 65]], ['C', [67, 64, 67, 72, 67]], ['G', [67, 69, 71, 74, 71]], ['C', [72, 67, 64, 62, 60]]];
 function backing(ch, t, lv, B = BEAT, ton = 0) { const c = CH[ch].map(n => n + ton); tone(c[0], t, B * .9, .34, 'triangle'); tone(c[0] + (ch === 'F' ? 12 : 7) - (ch === 'F' ? 0 : 12) + 0, t + 2 * B, B * .9, .28, 'triangle'); if (lv > 1) for (const k of [1, 3]) for (const n of c.slice(1)) accordion(n, t + k * B, B * .42, .07); if (lv > 3) for (let i = 0; i < 4; i++) { noise(t + i * B, .05, .1, 6000); if (i % 2) noise(t + i * B, .12, .16, 1500); } if (lv > 5) for (let i = 0; i < 8; i++) tone(c[1 + i % 3] + 24, t + i * B / 2, .12, .035, 'sine'); }
+// La danse de Rome (air original, sans paroles) : Chahine y répond « beguébegué »
+const ROMA = [['A', [69, 72, 76, 72, 74]], ['A', [72, 71, 69, 71, 72]], ['D', [74, 77, 74, 72, 74]], ['A', [76, 72, 69, 72, 69]], ['G', [71, 74, 71, 67, 71]], ['C', [72, 76, 72, 67, 72]], ['G', [74, 72, 71, 69, 71]], ['A', [69, 64, 69, 71, 69]], ['F', [77, 76, 74, 72, 77]], ['C', [76, 74, 72, 67, 76]], ['G', [74, 72, 71, 67, 74]], ['A', [72, 71, 69, 64, 72]], ['F', [69, 72, 77, 76, 74]], ['C', [72, 76, 79, 76, 72]], ['G', [71, 74, 71, 72, 74]], ['A', [76, 72, 71, 64, 69]]];
 const RY = [0, .5, 1, 1.5, 2];
 function tick() {
   if (!ac || ac.state !== 'running') return; if (next < ac.currentTime - 1) next = ac.currentTime + .05;
   while (next < ac.currentTime + .3) {
     if (singing) { // l'orchestre suit la voix enregistrée, mesure par mesure
       const S = singing, l = S.lines[S.i], b = 60 / S.bpm; if (l === undefined) { singing = null; setTimeout(S.done, 900); next += BEAT * 4; continue; }
-      const t = S.t0 + S.i * 4 * b, m = [...V1, ...RF][S.i % 16]; backing(m[0], t, 7, b, S.ton); m[1].forEach((n, i) => { if (S.voix) tone(n + 12 + S.ton, t + RY[i] * b, .3, .045, 'sine'); else accordion(n + S.ton, t + RY[i] * b, b * (i === 4 ? 1.5 : .45), .16); }); const id = setTimeout(() => singing === S && S.line(l), (t - ac.currentTime) * 1000); S.i++; next = t + 4 * b; continue;
+      const t = S.t0 + S.i * 4 * b, m = (S.air || [...V1, ...RF])[S.i % 16]; backing(m[0], t, 7, b, S.ton); m[1].forEach((n, i) => { if (S.voix) tone(n + 12 + S.ton, t + RY[i] * b, .3, .045, 'sine'); else accordion(n + S.ton, t + RY[i] * b, b * (i === 4 ? 1.5 : .45), .16); }); const id = setTimeout(() => singing === S && S.line(l), (t - ac.currentTime) * 1000); S.i++; next = t + 4 * b; continue;
     } else if (!mute) { const T = [...V1, ...RF], l = T[bar++ % T.length]; backing(l[0], next, layers); if (layers > 2) l[1].forEach((n, i) => { if (layers > 4) accordion(n, next + RY[i] * B, B * (i === 4 ? 1.5 : .45), .1); else tone(n + 12, next + RY[i] * B, .5, .1, 'sine'); }); }
     next += B * 4;
   }
@@ -36,17 +38,17 @@ let an = null; const anB = new Uint8Array(256); export const talking = () => !!v
 const hash = s => { let x = 0x811c9dc5; for (const c of s) x = Math.imul(x ^ c.codePointAt(0), 0x01000193) >>> 0; return x.toString(16); };
 export const hasVoice = (who, t) => !!VOIX[hash(who + '|' + t)];
 export function hush() { vid++; if (vs) { try { vs.stop(); } catch { } vs = null; } music?.gain.setTargetAtTime(level, ac.currentTime, .3); }
-export async function talk(who, t) { // joue la phrase et attend sa fin ; false si elle n'est pas disponible
+export async function talk(who, t, chante) { // joue la phrase et attend sa fin ; false si elle n'est pas disponible
   const my = ++vid; if (vs) { try { vs.stop(); } catch { } vs = null; } await voices; const b = VOIX[hash(who + '|' + t)]; if (!b || !ac) return false; if (my !== vid) return true;
   const bin = atob(b), raw = new Uint8Array(bin.length); for (let i = 0; i < raw.length; i++) raw[i] = bin.charCodeAt(i); let buf; try { buf = await new Promise((ok, no) => { const p = ac.decodeAudioData(raw.buffer, ok, no); p?.catch?.(no); }); } catch { return false; } if (my !== vid) return true;
-  if (!vg) { vg = ac.createGain(); vg.gain.value = 1.15; vg.connect(ac.destination); an = ac.createAnalyser(); an.fftSize = 256; vg.connect(an); } const s = vs = ac.createBufferSource(); s.buffer = buf; s.connect(vg); music.gain.setTargetAtTime(Math.min(level, .1), ac.currentTime, .08); s.start(ac.currentTime + (who === 'P' ? .32 : .05));
+  if (!vg) { vg = ac.createGain(); vg.gain.value = 1.15; vg.connect(ac.destination); an = ac.createAnalyser(); an.fftSize = 256; vg.connect(an); } const s = vs = ac.createBufferSource(); s.buffer = buf; s.connect(vg); if (!chante) music.gain.setTargetAtTime(Math.min(level, .1), ac.currentTime, .08); s.start(ac.currentTime + (who === 'P' ? .32 : .05));
   await Promise.race([new Promise(r => s.onended = r), new Promise(r => setTimeout(r, buf.duration * 1000 + 1500))]); if (vs === s) { vs = null; music.gain.setTargetAtTime(level, ac.currentTime, .3); } return true;
 }
 let level = .42, mute = false; export const quiet = v => mute = v;
 // La chanson de fin : de vraies paroles, chantées (voix/chant-*.json, faits par outils/chant.py). Sans le fichier, l'accordéon joue l'air seul.
-export async function sing(cas, lines, { TON, BPM: bpm }, line, voix = true) {
+export async function sing(cas, lines, { TON, BPM: bpm }, line, voix = true) { // voix = false : la danse de Rome, à l'accordéon
   if (!ac) return; let buf = null, D; if (voix) try { D = await (await fetch(`voix/chant-${cas}.json`)).json(); const b = atob(D.son), raw = new Uint8Array(b.length); for (let i = 0; i < raw.length; i++) raw[i] = b.charCodeAt(i); buf = await new Promise((ok, no) => ac.decodeAudioData(raw.buffer, ok, no)); } catch (e) { console.warn('chanson sans voix', e); }
-  return new Promise(done => { const t0 = ac.currentTime + .7; let src = null; if (buf) { src = ac.createBufferSource(); const g = ac.createGain(); g.gain.value = .95; src.buffer = buf; src.connect(g).connect(master); g.connect(rev); src.start(t0 - D.debut); chanteur = g; } next = t0; singing = { lines, i: 0, t0, bpm, ton: TON, voix: !!buf, line, src, done }; duck(buf ? .34 : .7); });
+  return new Promise(done => { const t0 = ac.currentTime + .7; let src = null; if (buf) { src = ac.createBufferSource(); const g = ac.createGain(); g.gain.value = .95; src.buffer = buf; src.connect(g).connect(master); g.connect(rev); src.start(t0 - D.debut); chanteur = g; } next = t0; singing = { lines, i: 0, t0, bpm, ton: TON, voix: !!buf, air: voix ? null : ROMA, line, src, done }; duck(buf ? .34 : .7); });
 }
 export const stopSong = () => { const s = singing; singing = null; try { chanteur?.gain.setTargetAtTime(0, ac.currentTime, .05); } catch { } chanteur = null; s?.done(); }; let chanteur = null;
 export const cloche = n => ac && [[0, 1], [12, .5], [19.1, .28], [24, .2], [28.2, .1]].forEach(([d, v]) => tone(n + d, ac.currentTime, 1.9 / (1 + d * .05), .26 * v, 'sine', sfxG));

@@ -29,6 +29,11 @@ export const QUI = {
   u: { p: ['court', 'calotte', 'casquette', ...H], skin: 0x9a6442, hair: 0x1d1310, haut: 0x1f3a6a, bas: 0xe8e4da, pied: 0x22262c, coiffe: 0x1f3a6a },
   ü: { homme: 1, p: ['court', 'calotte', 'chapeau', 'barbe', 'ruban', ...H, 'echarpe'], skin: 0xe8b48c, hair: 0x6a4028, haut: 0x9a2a34, bas: 0x2c2f3a, pied: 0x3a2a20, coiffe: 0x2a2a30, echarpe: 0xf2b632 },
   ä: { p: ['long', 'calotte', ...H, 'ceinture', 'echarpe'], skin: 0xf0c19c, hair: 0x7a4a28, haut: 0x2f6b4f, bas: 0x3a3c46, pied: 0x6b4324, ceinture: 0x5a3a22, echarpe: 0xe0a83c, iris: '#4a7a44' },
+  // Rome : Chahine (un an et demi, assis dans sa voiture : voir chahine.js), Rosa, Marco et Livia
+  chahine: { enfant: 1, p: ['court', 'calotte', 'pull', 'col', 'jambes', 'bas'], skin: 0xf0c19c, hair: 0x4c2d1b, haut: 0x3a7ec8, bas: 0x35507a, pied: 0xf0ece4, iris: '#5a3018' },
+  ñ: { p: ['boucles', 'pull', 'col', 'jambes', 'bas', 'tablier', 'toque'], skin: 0xe8b48c, hair: 0x2a1a12, haut: 0xe0567a, bas: 0x35507a, pied: 0xf0ece4, coiffe: 0xfff6ea, iris: '#5a3a1c' },
+  ô: { homme: 1, p: ['court', 'calotte', 'casquette', 'barbe', ...H, 'ceinture'], skin: 0xdca67a, hair: 0x2a1c14, haut: 0x2f5a8a, bas: 0x2a2d36, pied: 0x3a2a20, coiffe: 0x2f5a8a, ceinture: 0xd0a030 },
+  ï: { p: ['long', 'calotte', ...H, 'echarpe'], skin: 0xe8b48c, hair: 0x7a3a1e, haut: 0xd2323a, bas: 0x2a2d36, pied: 0xf0ece4, echarpe: 0xf2b632, iris: '#4a7a44' },
   n: { p: ['long', 'calotte', 'chapeau', 'ruban', ...H, 'ceinture', 'echarpe'], skin: 0xbd865a, hair: 0x1d120c, haut: 0xd9b980, bas: 0x5a6a4a, pied: 0x6b4324, coiffe: 0xc9a468, ceinture: 0x7a3b22, echarpe: 0x2f7a8a },
 };
 const base = o => o.souple ? ['tete', 'mainLd', 'mainRd', 'chaussures'] : BASE;

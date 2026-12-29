@@ -32,6 +32,8 @@ export const REFRAINS = {
   "rouen": ["Rou·en, nous voi·là,", "la bande est au com·plet !", "Sa·ra, Sa·my, Ri·yad,", "chan·tent sur les quais.", "Lyn et puis Pouc·ci", "ont tout dé·cou·vert.", "Chan·tez a·vec nous,", "les deux mains en l’air !"]
 };
 export const FAMILLE = { "paris": "paris", "nuage": "nanterre", "brioche": "nanterre", "fantome": "nanterre", "recre": "ecole", "livre": "ecole", "envers": "ecole", "geants": "sorties", "musee": "sorties", "foret": "sorties", "aqua": "sorties", "espace": "sorties", "hammam": "khenchela", "tapis": "khenchela", "yennayer": "khenchela", "kahina": "khenchela", "horloge2": "rouen", "monet": "rouen", "armada": "rouen", "foire": "rouen", "gargouille": "rouen" };
+// Rome : une danse sans paroles, où Chahine donne la réplique (sa voix enregistrée, en rythme)
+const DANSE = ['♪', '♪', '♪', 'Beguébegué !', '♪', '♪', '♪', 'Papa !', '♪', '♪', '♪', 'Maman !', '♪', '♪', '♪', 'Hi hi hi ! Beguébegué !']; export const ROMA = { TON: 0, BPM: 132 };
 export const TON = -3, BPM = 100; // toute la chanson, trois demi-tons plus bas que la musique du jeu : plus facile à chanter
 const lire = l => l.replaceAll('·', ''); // texte affiché
-export const paroles = cas => { const R = REFRAINS[FAMILLE[cas]]; return [...COUPLETS[cas], ...R, ...(cas === 'paris' ? [...COUPLETS.paris2, ...R] : [])].map(lire); };
+export const paroles = cas => { if (!FAMILLE[cas]) return [...DANSE, ...DANSE.slice(4)]; const R = REFRAINS[FAMILLE[cas]]; return [...COUPLETS[cas], ...R, ...(cas === 'paris' ? [...COUPLETS.paris2, ...R] : [])].map(lire); };
