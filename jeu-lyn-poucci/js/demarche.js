@@ -17,19 +17,19 @@ export function demarche(g, B, o) {
     const dt = t0 === null ? 1 / 60 : cl(t - t0, 0, .12); t0 = t; const suit = (a, b, k) => mix(a, b, 1 - Math.exp(-k * dt)), T = t + se * 7;
     // ----- allure
     const acc = dt ? cl((sp - e.v) / dt, -30, 30) : 0; e.v = sp; e.lac = suit(e.lac, acc, 7); let dr = g.rotation.y - e.ry; e.ry = g.rotation.y; dr = Math.atan2(S(dr), C(dr)); e.tour = suit(e.tour, dt ? cl(dr / dt, -5, 5) : 0, 8);
-    const w = doux(0, .9, sp) * (1 - e.joie), run = e.run = suit(e.run, doux(1.9, 4.6, sp), 10), duty = mix(.62, .27, doux(1.2, 6.4, sp)), Lc = mix(.24 + .11 * Math.min(sp, 1.7), .47, run) * PAS; e.ph = (e.ph + sp * dt * duty / Lc) % 1; e.joie = suit(e.joie, joy ? 1 : 0, 9); e.tk = suit(e.tk, J.talk > .05 ? 1 : 0, 5);
+    const w = doux(0, .9, sp) * (1 - e.joie), run = e.run = suit(e.run, doux(1.9, 4.6, sp), 10), L0 = mix(.24 + .11 * Math.min(sp, 1.7), .52, run), Lc = L0 * PAS, /* un enfant qui court fait environ 4 pas par seconde, pas 8 */ duty = mix(.62, cl((1.72 + .08 * sp) * L0 / Math.max(sp, .5), .19, .62), doux(1.3, 2.3, sp)); e.ph = (e.ph + sp * dt * duty / Lc) % 1; e.joie = suit(e.joie, joy ? 1 : 0, 9); e.tk = suit(e.tk, J.talk > .05 ? 1 : 0, 5);
     const n = C(e.ph * 2 * PI) * w, tk = e.tk * (1 - w), jo = e.joie, souffle = S(t * 1.9 + se), pd = doux(-.5, .5, S(t * .42 + se * 3)) * 2 - 1; e.cote = suit(e.cote, pd * (1 - w) * (1 - jo), 3);
     // ----- saut de joie : on fléchit, on s'envole, on amortit
     const cy = (t * 1.12 + se * .37) % 1, vol = cy > .30 && cy < .72 ? (cy - .30) / .42 : 0, saut = jo * (cy <= .30 ? -.075 * S(PI * cy / .30) ** 2 : vol ? .60 * vol * (1 - vol) : -.055 * S(PI * (cy - .72) / .28) ** 2), air = jo * Math.max(0, 4 * vol * (1 - vol));
     // ----- trajet des pieds
-    let haut = 9; const av_ = mix(.42, .27, run); for (const j of jambes) {
+    let haut = 9; const av_ = mix(.42, .38, run); for (const j of jambes) {
       const u = (e.ph + (j.k === 'L' ? 0 : .5)) % 1; let z, y = 0, th; if (u < duty) { const s = u / duty; z = (av_ - s) * Lc; th = mix(-.24, -.05, run) * (1 - doux(0, .22, s)) + mix(.62, .80, run) * doux(.55, 1, s) ** 1.3; j.pas = 1; }
-      else { const s = (u - duty) / (1 - duty), m = -Lc * (1 - duty) / duty * mix(.55, .30, run), a = (av_ - 1) * Lc, b = av_ * Lc, s2 = s * s, s3 = s2 * s; z = (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * b + (s3 - s2) * m; y = mix(.045, .185, run) * S(PI * s ** mix(.75, .72, run)); th = mix(mix(.62, .80, run) + run * .5 * S(PI * Math.min(1, s * 2.2)), mix(-.24, -.05, run), doux(.05, .92, s)); j.pas = 0; }
+      else { const s = (u - duty) / (1 - duty), m = -Lc * (1 - duty) / duty * mix(.55, .21, run), a = (av_ - 1) * Lc, b = av_ * Lc, s2 = s * s, s3 = s2 * s; z = (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * b + (s3 - s2) * m; y = mix(.045, .185, run) * S(PI * s ** mix(.75, .72, run)); th = mix(mix(.62, .80, run) + run * .5 * S(PI * Math.min(1, s * 2.2)), mix(-.24, -.05, run), doux(.05, .92, s)); j.pas = 0; }
       const zp = th > 0 ? .115 : -.08, c = C(th), si = S(th), R = j.pose; j.th = th * w + air * .55; j.F.set(mix(R.x, R.x * mix(.80, .55, run), w), R.y + y0 + (y + (R.y + y0) * (c - 1) + zp * si) * w + Math.max(0, saut) * .93 + air * .05, R.z + (z + (R.y + y0) * si + zp * (1 - c)) * w - air * .03);
       if (j.pas && w > .01) haut = Math.min(haut, j.F.y + Math.sqrt(Math.max(0, j.max ** 2 - (j.F.z - j.H.z) ** 2 - .0012)) - j.H.y - y0);
     }
     // ----- bassin
-    const reb = -C((e.ph - duty / 2) * 4 * PI) * mix(-.010, .036, run) * w - mix(.010, -.022, run) * w - .004 * (1 - w); e.y = suit(e.y, Math.min(reb, haut + .004), 40); const c = B.corps, tor = B.tor, h = B.tete, sx = S(e.ph * 2 * PI);
+    const reb = -C((e.ph - duty / 2) * 4 * PI) * mix(-.010, .034, run) * w - mix(.010, -.010, run) * w - .004 * (1 - w); e.y = suit(e.y, Math.min(reb, haut + .004), 40); const c = B.corps, tor = B.tor, h = B.tete, sx = S(e.ph * 2 * PI);
     c.position.set(e.cote * .020 + sx * mix(.013, .004, run) * w, y0 + e.y + saut, -run * .012); const pench = cl(e.tour * sp * .0065, -.13, .13), elan = cl(e.lac * .010, -.13, .10);
     c.rotation.set(run * .06 + elan * .35, -n * mix(.13, .17, run), -pench + e.cote * .030 - sx * .022 * w); c.updateMatrix(); for (const j of jambes) pose(j, j.th);
     // ----- dos et tête : la tête reste calme, regarde ailleurs, puis revient
