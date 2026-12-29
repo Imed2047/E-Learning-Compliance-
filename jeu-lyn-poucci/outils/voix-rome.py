@@ -29,14 +29,14 @@ def h(s):
     x = 0x811c9dc5
     for c in s: x = ((x ^ ord(c)) * 0x01000193) & 0xffffffff
     return format(x, 'x')
-U = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split(); D = ' dix vingt trente quarante cinquante soixante soixante quatre-vingt quatre-vingt'.split(' ')
+U = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split(); DIZ = ' dix vingt trente quarante cinquante soixante soixante quatre-vingt quatre-vingt'.split(' ')
 def mot(n):  # les nombres entendus en chiffres, remis en lettres pour comparer
     if n >= 1000: return ('' if n < 2000 else mot(n // 1000) + ' ') + 'mille' + (' ' + mot(n % 1000) if n % 1000 else '')
     if n >= 100: return ('' if n < 200 else U[n // 100] + ' ') + 'cent' + (' ' + mot(n % 100) if n % 100 else '')
     if n < 17: return U[n]
     if n < 20: return 'dix ' + U[n - 10]
     if n == 80: return 'quatre vingts'
-    d = n // 10; r = n - d * 10 + 10 if d in (7, 9) else n % 10; return D[d] + ((' et ' if r in (1, 11) and d < 8 else ' ') + mot(r) if r else '')
+    d = n // 10; r = n - d * 10 + 10 if d in (7, 9) else n % 10; return DIZ[d] + ((' et ' if r in (1, 11) and d < 8 else ' ') + mot(r) if r else '')
 def quand(m): h, q = int(m[1]), int(m[2] or 0); h, moins = (h % 12 + 1, 1) if q == 45 else (h, 0); return (' midi' if h == 12 else ' une heure' if h == 1 else f' {mot(h)} heures') + {15: ' et quart', 30: ' et demie', 45: ' moins le quart'}.get(q, '') + ' '
 def net(s):
     s = re.sub(r'(\d+) ?h(?:eures?)? ?(15|30|45)?(?![a-z0-9])', quand, s.lower()); s = re.sub(r'(?<=[\d ])[x×*](?=[\d ])', ' fois ', s); s = re.sub(r'(?<=\d) (?=000)', '', s); s = re.sub(r'\d+', lambda m: f' {mot(int(m[0]))} ', s)
