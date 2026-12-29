@@ -1,5 +1,5 @@
 """Les voix de Rome, avec Qwen3-TTS (licence Apache-2.0), sur processeur :
-  python outils/voix-rome.py phrases.json <VoiceDesign> <Base> <références> voix <cache> <whisper-base sherpa-onnx>
+  python outils/voix-rome.py phrases.json <VoiceDesign> <Base> <références> voix <cache> <whisper-small sherpa-onnx>
 Chaque voix est inventée à partir d'une description (aucune voix réelle n'est imitée) : une seule phrase de référence par personnage, dans <références>/<nom>.wav,
 puis le modèle Base garde cette même voix pour toutes les phrases. Chaque prise est réécoutée par Whisper : on garde la plus claire. Chahine, lui, babille : on choisit par la hauteur et la durée."""
 import base64, difflib, json, os, re, subprocess, sys, unicodedata
@@ -22,10 +22,15 @@ def h(s):
     x = 0x811c9dc5
     for c in s: x = ((x ^ ord(c)) * 0x01000193) & 0xffffffff
     return format(x, 'x')
-net = lambda s: re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode()).strip()
+NB = {'2000': 'deux mille', '2 000': 'deux mille', '250': 'deux cent cinquante', '50 000': 'cinquante mille', '50000': 'cinquante mille', '80': 'quatre vingts', '2': 'deux', '3': 'trois', '5': 'cinq', '6': 'six', '7': 'sept'}
+def net(s):
+    for k, v in NB.items(): s = re.sub(rf'(?<!\d){k}(?!\d)', v, s)
+    return re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode()).strip()
+colle = lambda s: re.sub('l[iy]n+e?', 'line', net(s).replace(' ', '')); proche = lambda a, b: difflib.SequenceMatcher(None, colle(a), colle(b)).ratio()
 W = [f for f in os.listdir(wh)]; W = lambda k: next(f'{wh}/{f}' for f in sorted(os.listdir(wh)) if k in f and f.endswith('.onnx' if k != 'tokens' else '.txt'))
 O = so.OfflineRecognizer.from_whisper(encoder=W('encoder'), decoder=W('decoder'), tokens=W('tokens'), language='fr', task='transcribe', num_threads=2)
-def entend(a, r): s = O.create_stream(); s.accept_waveform(r, a.astype(np.float32)); O.decode_stream(s); return s.result.text.strip()
+def entend(a, r):  # du silence autour, sinon la fin est mal entendue
+    s = O.create_stream(); s.accept_waveform(r, np.concatenate([np.zeros(int(r * .35)), a, np.zeros(int(r * 1.2))]).astype(np.float32)); O.decode_stream(s); return s.result.text.strip()
 def haut(a, r): f, _ = pw.harvest(a.astype(float), r, f0_floor=70, f0_ceil=800); v = f[f > 0]; return float(np.median(v)) if len(v) > 5 else 0.
 def rogne(a, r):
     e = np.sqrt(np.convolve(a ** 2, np.ones(r // 50) / (r // 50), 'same')); i = np.where(e > max(e) * .035)[0]; return a[max(0, i[0] - r // 25):i[-1] + r // 8]
@@ -55,11 +60,11 @@ for who, t, dit in sorted(L, key=lambda l: (l[0] not in 'ñôï', l[0])):
     nom = QUI.get(who) or ('rosa2' if t[0] == 'C' else 'marco'); m = modele(base)
     if nom not in voix: a, r = sf.read(f'{refs}/{nom}.wav'); voix[nom] = m.create_voice_clone_prompt(ref_audio=(a, r), ref_text=R[nom][1]), haut(a, r)
     pr, H0 = voix[nom]; best = None; n = len(net(dit))
-    for k in range(6):
-        torch.manual_seed(7 + 31 * k); w, r = m.generate_voice_clone(text=dit, language='French', voice_clone_prompt=pr, max_new_tokens=int(26 + n * 1.5)); a = rogne(np.asarray(w[0]), r); s = entend(a, r); H = haut(a, r); D = len(a) / r; q = difflib.SequenceMatcher(None, net(dit).replace('lynne', 'line'), re.sub(r'\bl[iy]n+e?\b', 'line', net(s))).ratio(); e = abs(12 * np.log2(max(H, 50) / H0)); v = q - max(0, e - 3) * .06 - (.3 if D > .9 + n * .13 or D < n * .035 else 0)
+    for k in range(8):
+        torch.manual_seed(11 + 31 * k); w, r = m.generate_voice_clone(text=dit, language='Italian' if re.match('Buongiorno|Magnifico|Bravissimo !$', dit) else 'French', voice_clone_prompt=pr, temperature=(.9, .7, .6, .5)[k % 4], max_new_tokens=int(26 + n * 1.5)); a = rogne(np.asarray(w[0]), r); s = entend(a, r); H = haut(a, r); D = len(a) / r; q = max(proche(dit, s), proche(t, s)); e = abs(12 * np.log2(max(H, 50) / H0)); v = q - max(0, e - 4) * .03 - (.3 if D > .9 + n * .13 or D < n * .035 else 0)
         if best is None or v > best[0]: best = (v, a, r, s, k, H)
-        if v > (.88 if k < 3 else .8): break
-    garde(who, t, best[1], best[2], [round(best[0], 2), best[3]]); print('OK' if best[0] > .8 else '??', who, round(best[0], 2), 'essai', best[4], round(best[5]), round(len(best[1]) / best[2], 1), 's |', t, '→', best[3], flush=True)
+        if v > (.95 if k < 4 else .9): break
+    garde(who, t, best[1], best[2], [round(best[0], 2), best[3]]); print('OK' if best[0] > .9 else '??', who, round(best[0], 2), 'essai', best[4], round(best[5]), round(len(best[1]) / best[2], 1), 's |', t, '→', best[3], flush=True)
 for pk, l in P.items():
     V = [json.load(open(f'{cache}/{h(w + "|" + t + str(R.get(QUI.get(w))))}.json')) for w, t, _ in l]; m = (len(V) + 1) // 2
     for i, x in enumerate((V[:m], V[m:])): json.dump({v[0]: v[1] for v in x}, open(f'{out}/{pk}{i}.json', 'w'))
