@@ -78,7 +78,7 @@ export const CASES = {
       ['minutes', 'L’horloge de glace', ['cristal', 'ressort'], ['Un cristal de glace !', 'Un ressort gelé !'], [['L', 'La grande aiguille compte par cinq !']], 'Morceau 3 : je compte les minutes'],
       ['loto', 'Le chalet', ['pelote2', 'meche'], ['Une pelote de laine !', 'Une bougie !'], [['P', 'Il fait chaud ici ! On joue au loto ?'], ['Y', 'Beguébegué, bla bla bla !']], 'Morceau 4 : je calcule vite'],
       ['carteT', 'La grotte', ['cle', 'cristal'], ['La clé du trésor !', 'Encore un cristal !'], [['L', 'La croix du trésor est tout près !'], ['Y', 'Papa !']], 'Morceau 5 : je lis la carte au trésor']]),
-    amis: amis([['Z', 'J’adore la neige !'], ['R', 'Bataille de boules de neige !'], ['O', 'Hou hou ! Joyeuses vacances !'], ['T', 'Miaou ! C’est froid, la neige !'], ['U', 'Vite, un chocolat chaud !']]),
+    amis: amis([['Z', 'Vive la neige !'], ['R', 'Bataille de boules de neige !'], ['O', 'Hou hou ! Joyeuses vacances !'], ['T', 'Miaou ! C’est froid, la neige !'], ['U', 'Vite, un chocolat chaud !']]),
   },
 };
 
