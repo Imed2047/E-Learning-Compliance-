@@ -1,7 +1,7 @@
 // Nouveaux Lyn et Poucci : sculptures (perso/*.json, faites par outils/perso) avec squelette, visages peints et animations.
 import * as THREE from 'three';
 import { demarche } from './demarche.js';
-import { cv, tex, rng, lerp, clamp } from './kit.js';
+import { cv, tex, rng, lerp, rythme, clamp } from './kit.js';
 const S = Math.sin, C = Math.cos, PI = Math.PI;
 const octets = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 export function decoder(p) { // une pièce : positions sur 16 bits, normales sur 8 bits, couleurs, os
@@ -75,8 +75,8 @@ function lyn(D, o = {}) {
 function poucci(D) {
   const plaid = (f, l) => { const t = tex(cv(256, 256, g => { g.fillStyle = f; g.fillRect(0, 0, 256, 256); for (const [x, w, c] of l) { g.fillStyle = c; g.fillRect(x, 0, w, 256); g.fillRect(0, x, 256, w); } for (let i = 0; i < 256; i += 4) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(0, i, 256, 2); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(i, 0, 2, 256); } })); t.flipY = false; return t; };
   const [g, B] = monter(D, { poil: k => M(k, { roughness: .95, ...eclat('#ffffff', .12, .6) }), brillant: k => M(k, { roughness: .16, clearcoat: .9, clearcoatRoughness: .05 }), reflet: () => new THREE.MeshBasicMaterial({ color: 0xffffff }), casquette: k => M(k, { roughness: .95, map: plaid('#7a4d2b', [[20, 44, 'rgba(45,24,12,.5)'], [110, 8, 'rgba(255,190,100,.6)'], [150, 40, 'rgba(45,24,12,.4)']]) }), echarpe: k => M(k, { roughness: .95, side: 2, map: plaid('#b9242e', [[20, 50, 'rgba(28,34,80,.55)'], [118, 12, 'rgba(255,214,110,.8)'], [150, 40, 'rgba(28,34,80,.4)']]) }) }), J = g.userData; J.head = B.tete; J.body = B.corps; J.talk = 0; J.neuf = 1; const y0 = B.corps.position.y, L = [B.avL, B.avR, B.arL, B.arR];
-  let idle = 0, sit = 0; J.anim = (t, sp, joy) => { const w = Math.min(sp / 4.5, 1.2), p = J.ph = (J.ph || 0) + sp * .07, q = p * 1.9; idle = w > .06 || joy || J.sniff ? 0 : idle + .016; sit = lerp(sit, idle > 1.6 ? 1 : 0, .07);
-    L.forEach((l, i) => { l.rotation.x = S(q + (i === 0 || i === 3 ? 0 : PI)) * .55 * w + (i > 1 ? -sit * .95 : sit * .42); l.position.y = l.userData.r.y + (i > 1 ? sit * .035 : 0); l.position.z = l.userData.r.z + (i > 1 ? sit * .03 : 0); });
+  let idle = 0, sit = 0; J.anim = (t, sp, joy) => { const w = Math.min(sp / 4.5, 1.2), p = J.ph = (J.ph || 0) + sp * rythme(J, t) * .07, q = p * 1.9; idle = w > .06 || joy || J.sniff ? 0 : idle + .016; sit = lerp(sit, idle > 1.6 ? 1 : 0, .07);
+    L.forEach((l, i) => { l.rotation.x = S(q + (i === 0 || i === 3 ? 0 : PI)) * .55 * w + (i > 1 ? -sit * .95 : sit * .42); l.position.y = l.userData.r.y + (i > 1 ? sit * .035 : 0) + Math.max(0, C(q + (i === 0 || i === 3 ? 0 : PI)) * -1) * .03 * w; l.position.z = l.userData.r.z + (i > 1 ? sit * .03 : 0); });
     B.corps.position.y = y0 - sit * .03 + Math.abs(S(q)) * .035 * w + (joy ? Math.abs(S(t * 7 + 1)) * .16 : 0); B.corps.rotation.x = S(q * 2) * .045 * w - sit * .42; B.queue.rotation.z = S(t * (joy ? 17 : 11)) * .42; B.queue.rotation.x = sit * .35;
     const h = B.tete; h.rotation.y = S(t * .7) * .2 * (1 - w); h.rotation.z = S(t * .43) * .14 * (1 - w); h.rotation.x = (J.sniff ? .45 + S(t * 14) * .06 : 0) + sit * .40 - J.talk * .12;
     [B.oreilleL, B.oreilleR].forEach((e, i) => { e.rotation.x = w * .25 + S(q * 2 + i) * .14 * w + (joy ? S(t * 14 + i) * .28 : 0); e.rotation.z = (i ? -1 : 1) * Math.max(0, J.talk * .32 + (joy ? .3 : 0) + w * .12 + (t % 6 < .3 ? .16 : 0)); });

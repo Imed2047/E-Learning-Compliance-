@@ -13,11 +13,11 @@ export function demarche(g, B, o) {
     const c = B.corps; v.copy(j.F).sub(c.position).applyQuaternion(qc.copy(c.quaternion).invert()).sub(j.H); let l = v.length(); if (l > j.max) l = j.max; const k = j.a0 + Math.acos(cl((l * l - j.cst) / 2 / j.h, -1, 1));
     q1.setFromAxisAngle(X, k); E.copy(j.P).applyQuaternion(q1).add(j.T).normalize(); j.gb.quaternion.copy(q1); j.hb.quaternion.setFromUnitVectors(E, v.normalize()); q2.copy(c.quaternion).multiply(j.hb.quaternion).multiply(q1).invert(); j.pb.quaternion.copy(q2.multiply(q1.setFromAxisAngle(X, tangage)));
   }
-  return J.anim = (t, sp, joy = 0) => {
+  return J.anim = (t, vit, joy = 0) => { const sp = vit / (o.ech || 1), PAS = o.pas || 1;
     const dt = t0 === null ? 1 / 60 : cl(t - t0, 0, .12); t0 = t; const suit = (a, b, k) => mix(a, b, 1 - Math.exp(-k * dt)), T = t + se * 7;
     // ----- allure
     const acc = dt ? cl((sp - e.v) / dt, -30, 30) : 0; e.v = sp; e.lac = suit(e.lac, acc, 7); let dr = g.rotation.y - e.ry; e.ry = g.rotation.y; dr = Math.atan2(S(dr), C(dr)); e.tour = suit(e.tour, dt ? cl(dr / dt, -5, 5) : 0, 8);
-    const w = doux(0, .9, sp) * (1 - e.joie), run = e.run = suit(e.run, doux(1.9, 4.6, sp), 10), duty = mix(.62, .27, doux(1.2, 6.4, sp)), Lc = mix(.24 + .11 * Math.min(sp, 1.7), .47, run); e.ph = (e.ph + sp * dt * duty / Lc) % 1; e.joie = suit(e.joie, joy ? 1 : 0, 9); e.tk = suit(e.tk, J.talk > .05 ? 1 : 0, 5);
+    const w = doux(0, .9, sp) * (1 - e.joie), run = e.run = suit(e.run, doux(1.9, 4.6, sp), 10), duty = mix(.62, .27, doux(1.2, 6.4, sp)), Lc = mix(.24 + .11 * Math.min(sp, 1.7), .47, run) * PAS; e.ph = (e.ph + sp * dt * duty / Lc) % 1; e.joie = suit(e.joie, joy ? 1 : 0, 9); e.tk = suit(e.tk, J.talk > .05 ? 1 : 0, 5);
     const n = C(e.ph * 2 * PI) * w, tk = e.tk * (1 - w), jo = e.joie, souffle = S(t * 1.9 + se), pd = doux(-.5, .5, S(t * .42 + se * 3)) * 2 - 1; e.cote = suit(e.cote, pd * (1 - w) * (1 - jo), 3);
     // ----- saut de joie : on fléchit, on s'envole, on amortit
     const cy = (t * 1.12 + se * .37) % 1, vol = cy > .30 && cy < .72 ? (cy - .30) / .42 : 0, saut = jo * (cy <= .30 ? -.075 * S(PI * cy / .30) ** 2 : vol ? .60 * vol * (1 - vol) : -.055 * S(PI * (cy - .72) / .28) ** 2), air = jo * Math.max(0, 4 * vol * (1 - vol));
@@ -25,8 +25,8 @@ export function demarche(g, B, o) {
     let haut = 9; const av_ = mix(.42, .27, run); for (const j of jambes) {
       const u = (e.ph + (j.k === 'L' ? 0 : .5)) % 1; let z, y = 0, th; if (u < duty) { const s = u / duty; z = (av_ - s) * Lc; th = mix(-.24, -.05, run) * (1 - doux(0, .22, s)) + mix(.62, .80, run) * doux(.55, 1, s) ** 1.3; j.pas = 1; }
       else { const s = (u - duty) / (1 - duty), m = -Lc * (1 - duty) / duty * mix(.55, .30, run), a = (av_ - 1) * Lc, b = av_ * Lc, s2 = s * s, s3 = s2 * s; z = (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * b + (s3 - s2) * m; y = mix(.045, .185, run) * S(PI * s ** mix(.75, .72, run)); th = mix(mix(.62, .80, run) + run * .5 * S(PI * Math.min(1, s * 2.2)), mix(-.24, -.05, run), doux(.05, .92, s)); j.pas = 0; }
-      const zp = th > 0 ? .115 : -.08, c = C(th), si = S(th), R = j.pose; j.th = th * w + air * .55; j.F.set(mix(R.x, R.x * mix(.80, .55, run), w), R.y + y0 * 0 + (y + R.y * (c - 1) + zp * si) * w + Math.max(0, saut) * .93 + air * .05, R.z + (z + R.y * si + zp * (1 - c)) * w - air * .03);
-      if (j.pas && w > .01) haut = Math.min(haut, j.F.y + Math.sqrt(Math.max(0, j.max ** 2 - (j.F.z - j.H.z) ** 2 - .0012)) - j.H.y);
+      const zp = th > 0 ? .115 : -.08, c = C(th), si = S(th), R = j.pose; j.th = th * w + air * .55; j.F.set(mix(R.x, R.x * mix(.80, .55, run), w), R.y + y0 + (y + (R.y + y0) * (c - 1) + zp * si) * w + Math.max(0, saut) * .93 + air * .05, R.z + (z + (R.y + y0) * si + zp * (1 - c)) * w - air * .03);
+      if (j.pas && w > .01) haut = Math.min(haut, j.F.y + Math.sqrt(Math.max(0, j.max ** 2 - (j.F.z - j.H.z) ** 2 - .0012)) - j.H.y - y0);
     }
     // ----- bassin
     const reb = -C((e.ph - duty / 2) * 4 * PI) * mix(-.010, .036, run) * w - mix(.010, -.022, run) * w - .004 * (1 - w); e.y = suit(e.y, Math.min(reb, haut + .004), 40); const c = B.corps, tor = B.tor, h = B.tete, sx = S(e.ph * 2 * PI);
