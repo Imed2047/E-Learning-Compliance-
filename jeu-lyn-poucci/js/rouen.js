@@ -188,4 +188,4 @@ function gargouille(scene, D, M, W, fait) {
   W.title = titre(-6, -4, 9); W.monde = { p: V(-9, 2.4, -26), l: V(0, 19, -60) };
 }
 export const ROUEN = { horloge2: horloge, monet, armada, foire, gargouille };
-export { paves, verres, groupe, banc };
+export { paves, verres, groupe, banc, troisMats };

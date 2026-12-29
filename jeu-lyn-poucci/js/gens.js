@@ -34,6 +34,10 @@ export const QUI = {
   ñ: { p: ['boucles', 'pull', 'col', 'jambes', 'bas', 'tablier', 'toque'], skin: 0xe8b48c, hair: 0x2a1a12, haut: 0xe0567a, bas: 0x35507a, pied: 0xf0ece4, coiffe: 0xfff6ea, iris: '#5a3a1c' },
   ô: { homme: 1, p: ['court', 'calotte', 'casquette', 'barbe', ...H, 'ceinture'], skin: 0xdca67a, hair: 0x2a1c14, haut: 0x2f5a8a, bas: 0x2a2d36, pied: 0x3a2a20, coiffe: 0x2f5a8a, ceinture: 0xd0a030 },
   ï: { p: ['long', 'calotte', ...H, 'echarpe'], skin: 0xe8b48c, hair: 0x7a3a1e, haut: 0xd2323a, bas: 0x2a2d36, pied: 0xf0ece4, echarpe: 0xf2b632, iris: '#4a7a44' },
+  // L'île du savoir : Corail la capitaine, Barnabé le gardien du phare, Nina l'exploratrice
+  ë: { p: ['long', 'calotte', 'chapeau', 'ruban', ...H, 'ceinture', 'echarpe'], skin: 0xd9a074, hair: 0xb0522a, haut: 0xc8323c, bas: 0x26345a, pied: 0x5a3a22, coiffe: 0x26345a, ceinture: 0xe0a83c, echarpe: 0xf6ead0, iris: '#3a7a6a' },
+  â: { homme: 1, p: ['court', 'calotte', 'casquette', 'barbe', ...H], skin: 0xf0c4a0, hair: 0xe4e0d8, haut: 0x24508a, bas: 0xe8e4da, pied: 0x3a2a20, coiffe: 0x1c3a6a, iris: '#3a6a9a' },
+  ê: { p: ['boucles', 'calotte', 'chapeau', 'ruban', ...H, 'ceinture'], skin: 0x8a5636, hair: 0x1d1310, haut: 0xd8b46a, bas: 0x6a7a4a, pied: 0x6b4324, coiffe: 0xe0c48a, ceinture: 0x7a3b22 },
   n: { p: ['long', 'calotte', 'chapeau', 'ruban', ...H, 'ceinture', 'echarpe'], skin: 0xbd865a, hair: 0x1d120c, haut: 0xd9b980, bas: 0x5a6a4a, pied: 0x6b4324, coiffe: 0xc9a468, ceinture: 0x7a3b22, echarpe: 0x2f7a8a },
 };
 const base = o => o.souple ? ['tete', 'mainLd', 'mainRd', 'chaussures'] : BASE;
