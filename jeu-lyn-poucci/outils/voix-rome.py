@@ -5,6 +5,7 @@ puis le modèle Base garde cette même voix pour toutes les phrases. Chaque pris
 import base64, difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np, soundfile as sf, torch, pyworld as pw, sherpa_onnx as so
 phr, design, base, refs, out, cache, wh = sys.argv[1:8]; torch.set_num_threads(int(os.environ.get('FILS', 3)))
+# Poucci garde sa voix des autres missions : ses phrases sont faites avec voix.py (lettre P), puis remplacées dans les paquets.
 R = {  # nom : (description, phrase de référence)
     'lyn7': ("A 7-year-old French girl, bright high-pitched childlike voice, joyful, excited and playful, clear articulation, native French accent", "Regarde, Poutchi ! Il y a des petites traces de pas ! Viens vite, on va mener l'enquête ensemble !"),
     'poucci7': ("A cute funny cartoon puppy character, small high-pitched happy voice, very enthusiastic, clear articulation, native French accent", "Ouaf ! Je sens une piste ! Allez, suivez mon flair, on va résoudre cette énigme !"),
