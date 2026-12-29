@@ -75,7 +75,7 @@ function pirate(scene, D, M, W, fait) {
   tonneau(K, -20, -20); tonneau(K, 20, -3); [[-26, 12], [27, 13], [-52, 12], [52, -14], [-50, -36], [54, -42], [-20, 28], [19, 29]].forEach(([x, z], i) => { if (i > 3) roche(K, x, z, 1 + i % 3 * .5); }); parasol(K, -27, 14, 'v0'); parasol(K, 27, 13.500, 'v3'); parasol(K, -54, 14, 'v1');
   ilots(D, M, W, [[-120, -170, 30], [70, -200, 40], [170, -80, 26], [-190, -20, 34], [150, 90, 30], [-120, 130, 28], [20, 170, 34]]); palmiers(D, M, PALM); herbes(M, D, 120, 5, 0x8fb04a);
   estrade(K, 'planche', 'planche', 'planche'); coffre(K, -4.1, 16.6, .5, .9, { ouvert: 1, y: 1 }); coffre(K, 4.2, 16.4, -.5, .8, { y: 1 }); lampions(K, W, LAMP, [[40, -46], [0, -46]]); grandeCarte(D, M, W, K, fait, ['coffres', 'sauts', 'paires', 'bulles', 'sacs']); cadeauGeant(D, M, W); D.add(K.build(M));
-  W.title = titre(-6, -8, 9); W.monde = { p: V(-10, 4, -34), l: V(4, 15, -100) };
+  W.title = titre(-6, -26, 9); W.monde = { p: V(-10, 4, -34), l: V(4, 15, -100) };
 }
 
 // ---------- 2. Le port du phare ----------
