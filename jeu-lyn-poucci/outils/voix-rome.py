@@ -17,6 +17,7 @@ R = {  # nom : (description, phrase de référence)
 }
 QUI = {'L': 'lyn7', 'P': 'poucci7', 'ñ': 'rosa2', 'ô': 'marco', 'ï': 'livia', 'J': 'petit', 'ø': 'petit', 'O': 'petit', 'U': 'petit', 'T': 'chaton', 'K': 'gros', 'M': 'gros', 'R': 'gros'}
 BB = "An 18-month-old baby toddler babbling, tiny very high-pitched infant voice, joyful, giggling"
+# « Beguébegué » : la meilleure prise « Bégué, bégué ? » (n° 8) a ensuite servi de référence au modèle Base (graines 5 à 8) ; prises retenues : « Béguébégué ! » graine 7, « Bégué, bégué ? » graine 5
 BEBE = {'Beguébegué !': ('Bégué, bégué !', BB), 'Beguébegué ?': ('Bégué, bégué ?', BB + ', curious, asking'), 'Papa !': ('Papa !', BB + ', calling out happily'), 'Maman !': ('Maman !', BB + ', calling out tenderly'), 'Hi hi hi ! Beguébegué !': ('Hi hi hi ! Bégué, bégué !', BB + ', very excited, laughing')}
 def h(s):
     x = 0x811c9dc5
