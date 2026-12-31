@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert';
+import { CIRCUITS, creerCircuit, RY } from '../js/circuit.js'; import { creerCourse, NIVEAUX } from '../js/course.js';
+const P = [[4, 4, 4], [5, 4, 3], [5, 3, 4], [3, 4, 5], [4, 5, 3], [3, 5, 4], [4, 5, 3]].map(([vitesse, virage, feu], i) => ({ id: 'p' + i, stats: { vitesse, virage, feu } }));
+const joue = (T, niveau, o = {}) => { const C = creerCourse({ T, niveau, seed: o.seed || 3, partants: P.map((p, i) => ({ ...p, humain: i === 4 })) }); const j = C.J[4]; if (o.robot) j.robot = 1; C.depart(); while (!j.fini && C.t < 400) { C.pas(1 / 60); C.ev.length = 0; } return { C, j, rang: C.classement().indexOf(j) + 1 }; };
+for (const c of CIRCUITS) { const T = creerCircuit(c.id);
+  test(c.id + ' : le relief laisse le passage libre', () => { let m = 1e9; for (let s = 0; s < T.L; s += 5) for (const x of [-15, 0, 15]) { const p = T.lieu(s, x); m = Math.min(m, p.y - Math.max(T.sol(p.x, p.z), 0)); } console.log(c.id, Math.round(T.L) + ' m', 'garde ' + m.toFixed(1)); assert(m > RY + 1); });
+  for (const n in NIVEAUX) test(`${c.id} ${n} : la course se termine`, () => { const b = joue(T, n, { robot: 1 }), i = joue(T, n); console.log(c.id, n, 'bon pilote', b.rang, b.j.temps.toFixed(1), '| sans toucher', i.rang, i.j.temps.toFixed(1), '| anneaux', b.j.anneaux); assert(b.j.temps < 160 && i.j.temps < 200); assert(Number.isFinite(b.j.x)); }); }
